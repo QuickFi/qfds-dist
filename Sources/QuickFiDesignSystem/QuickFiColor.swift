@@ -65,7 +65,7 @@ public enum QuickFiColor {
     /// Derived the same way as surface-1: clears 1.10 separation against surface-1, surface AND background.
     /// text/tertiary is NOT rated on this fill either — it lands around 3.5–3.7:1 in both modes, below the 4.5:1 text floor. Use text/primary or text/secondary here.
     public static let surface2 = Color.qf(0xD6D6DB, 0x41403C)
-    /// Recessed areas INSIDE a surface: inputs, wells, disabled fields. Structural only — it does not carry a pressed or selected state; that is action/selected's job.
+    /// Recessed wells INSIDE a surface, and the fill of a DISABLED field. An enabled field has no fill — it is drawn by border/control. Structural only — it does not carry a pressed or selected state; that is action/selected's job.
     /// Carries the same faint per-credit-line tint as every container token (tokens/brand-engine.md).
     /// Takes textPrimary only — textLink is measurably below the text floor on it, in every registered and synthetic credit line, and is not rated for this fill.
     /// DARKER than its parent in light, LIGHTER in dark.
@@ -83,7 +83,7 @@ public enum QuickFiColor {
     public static let textPrimary = Color.qf(0x0B0A0F, 0xF3F3F6)
     /// Supporting copy, row detail, captions.
     public static let textSecondary = Color.qf(0x3B3B3B, 0xE6E6E6)
-    /// Timestamps and hints. NOT placeholders — a placeholder sits in the container/subsurface well of an input, where this measures 3.62:1 light / 3.86:1 dark; use text/secondary.
+    /// Timestamps and hints. NOT placeholders — a placeholder is text/secondary, one token wherever the field sits.
     /// Still AA on container/background AND container/surface — and ONLY there. Everywhere else it lands 3.55-4.02:1, under the 4.5:1 floor: use text/primary or text/secondary. See the pairing table.
     public static let textTertiary = Color.qf(0x6D6D72, 0x9999A0)
     /// Disabled control labels ONLY, never content.
@@ -112,14 +112,19 @@ public enum QuickFiColor {
     /// Rated as a graphic (3:1), not as text: a caret is a thin mark, not something anyone reads. Measured against container/subsurface, container/surface and container/background.
     public static let textCursor = Color.qf(0x0B0A0F, 0xF3F3F6)
     /// The wash behind selected text INSIDE a field. Nothing else.
-    /// BRAND-DERIVED, and deliberately NOT the same token as action/selected. A selected row sits on container/surface or surface-1; selected text sits in the container/subsurface well of an input. Different backdrop, different separation obligation, so they cannot share one value — the two only share a starting point, because the neutral is the neutral.
-    /// text/primary must clear 4.5:1 on it. That is the pairing Material never audits, and the reason an unbound selection wash is a risk on a recessed field.
+    /// BRAND-DERIVED, and deliberately NOT the same token as action/selected. A selected chip or tab sits on container/surface or surface-1; selected text sits inside a field — on container/background or container/surface now that an enabled field has no fill, and on container/subsurface when the field is disabled. Different backdrop, different separation obligation, so they cannot share one value — the two only share a starting point, because the neutral is the neutral.
+    /// text/primary must clear 4.5:1 on it. That is the pairing Material never audits, and the reason an unbound selection wash is a risk in a field.
     public static let textSelectionBg = Color.qf(0xC9C9CE, 0x494844)
 
     // MARK: - Border
-    /// Hairlines, dividers, input strokes, table rules — and the border of a DISABLED outline button.
+    /// Hairlines, dividers, table rules — plus the stroke of a DISABLED field. Never a button outline, enabled or disabled: a disabled one takes action/outline-disabled.
     /// NOT a control boundary: at 1.48:1 it cannot carry one.
     public static let border = Color.qf(0xD4D4D4, 0x54545D)
+    /// Resting boundary of a text field — on a card or directly on the page. The field has no fill; this stroke is what draws it.
+    /// A control boundary: clears 3:1 against container/background and container/surface in both modes, which border/default, a hairline, cannot.
+    /// Deliberately far lighter than action/outline — that is label ink, and as a field edge it reads as a heavy box.
+    /// NOT brand-derived, and rated on background and surface only: it is under 3:1 on surface-1 and surface-2.
+    public static let borderControl = Color.qf(0x858589, 0x7D7D83)
     /// Focus ring.
     /// 2pt, never thinner.
     /// BRAND-DERIVED, same override relationship as textLink: this value is the neutral fallback pre-resolution; the runtime brand engine (tokens/brand-engine.md) supplies the credit line's tone once known.
@@ -180,14 +185,14 @@ public enum QuickFiColor {
     /// Deliberately BELOW the 3:1 that WCAG 1.4.11 asks of a control boundary — 2.39:1 in light, 2.40:1 in dark. 1.4.11 exempts inactive components by name, and a disabled control that clears the active threshold is a disabled control that looks enabled. Audited as separation (1.10) against container/surface and container/background, because the real obligation is that the boundary be visible at all.
     public static let actionOutlineDisabled = Color.qf(0xA7A7AD, 0x68686F)
     /// The ONLY token in the system whose job is purely interaction state, not structure.
-    /// Pressed fill for an OUTLINE or TEXT button; fill for a selected row, chip or tab.
+    /// Pressed fill for an OUTLINE or TEXT button; fill for a selected chip or tab. NOT a selected row — that is a 1px brandAccent border on containerSurface, no fill.
     /// Audited against both container/surface and container/surface-1 — the two real layers it sits on top of — not just one.
     /// Takes textPrimary only — textLink is not rated on it, same as container/subsurface.
     /// BRAND-DERIVED. This value is the neutral fallback used before a credit line resolves; the runtime brand engine (tokens/brand-engine.md) then washes it with that credit line's hue, one chroma step stronger than the container wash, and keeps its own separation floors — including one against action/filled/disabled that no static audit ever measured.
     public static let actionSelected = Color.qf(0xC9C9CE, 0x494844)
 
     // MARK: - Brand accent
-    /// Chip fills, an emphasis or progress bar. Never a button fill.
+    /// Chip fills, an emphasis or progress bar, the 1px border of a selected row. Never a button fill.
     /// BRAND-DERIVED. This value is the neutral fallback — identical to actionFilledNeutral — used before a credit line resolves. Once known, the runtime brand engine (tokens/brand-engine.md) overrides this identifier with that credit line's accent tone.
     public static let brandAccent = Color.qf(0x3A3A3C, 0xEDEDED)
     /// Hover state of a brand/accent fill — web only.
@@ -284,6 +289,7 @@ public enum QuickFiUIColor {
 
     // MARK: - Border
     public static let border = UIColor.qf(0xD4D4D4, 0x54545D)
+    public static let borderControl = UIColor.qf(0x858589, 0x7D7D83)
     public static let borderFocus = UIColor.qf(0x0B0A0F, 0xF3F3F6)
 
     // MARK: - Action

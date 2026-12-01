@@ -29,7 +29,7 @@ Work back to front. These five are **structural only** — none of them changes 
 | 2. Surface | `container/surface` `#FFFFFF` / `#2C3036` | Cards, sheets, list rows, dialogs, nav bars, tables. Everything lives here. In light mode this is pure white — the lightness ceiling — so it is the LEAST toned of the group, not the most. |
 | 3. Surface-1 | `container/surface-1` `#E3E3E8` / `#393834` | One elevation step ABOVE surface: a tab bar or nav bar sitting over a list of raised rows. |
 | 4. Surface-2 | `container/surface-2` `#D6D6DB` / `#41403C` | One step past surface-1, for whatever needs to read as more prominent still. Neither surface-1 nor surface-2 is required on a screen that never nests this deep — there is no surface-3: a dialog or sheet sits on a scrim, which resets the stack, so a modal reuses `container/background` (full-bleed sheet) or `container/surface` (centred dialog). |
-| 5. Subsurface | `container/subsurface` `#D8D8DB` / `#3C3C44` | Recessed areas **inside** a surface: inputs, wells, disabled fields. |
+| 5. Subsurface | `container/subsurface` `#D8D8DB` / `#3C3C44` | Recessed wells **inside** a surface, and the fill of a DISABLED field. An enabled field has no fill — see *Text input*. |
 
 Because the background is tinted, surface reads by fill and **needs no border** (1.13 light, 1.17 dark). Surface-1 and surface-2 are each derived to clear a separation floor against every tier already placed before them, not just their immediate neighbour — same rule, same floor, in both modes.
 
@@ -86,7 +86,7 @@ Format: light / dark.
 |---|---|---|---|
 | `text/primary` | `#0B0A0F` / `#F3F3F6` | Titles, body, values. Also the label of an OUTLINE button. | 19.73 / 11.98 |
 | `text/secondary` | `#3B3B3B` / `#E6E6E6` | Supporting copy, row detail, captions. | 11.20 / 10.63 |
-| `text/tertiary` | `#6D6D72` / `#9999A0` | Timestamps and hints. NOT placeholders — a placeholder sits in the `container/subsurface` well of an input, where this measures 3.62:1 light / 3.86:1 dark; use `text/secondary`. Still AA on `container/background` AND `container/surface` — and ONLY there. Everywhere else it lands 3.55-4.02:1, under the 4.5:1 floor: use `text/primary` or `text/secondary`. See the pairing table. | 5.15 / 4.69 |
+| `text/tertiary` | `#6D6D72` / `#9999A0` | Timestamps and hints. NOT placeholders — a placeholder is `text/secondary`, one token wherever the field sits. Still AA on `container/background` AND `container/surface` — and ONLY there. Everywhere else it lands 3.55-4.02:1, under the 4.5:1 floor: use `text/primary` or `text/secondary`. See the pairing table. | 5.15 / 4.69 |
 | `text/disabled` | `#A7A7AD` / `#68686F` | Disabled control labels ONLY, never content. Below AA by design — WCAG 1.4.3 exempts the text of an inactive control by name, and a disabled label that clears the active floor reads as enabled. | 2.39 / 2.40 |
 | `text/on-action` | `#FFFFFF` / `#090C08` | Label on every `action/filled/*` intent and on solid feedback fills. MODE-SPLIT: white in light, near-black in dark. | — |
 | `text/on-action-disabled` | `#606067` / `#BABAC1` | Label on `action/filled/disabled`. Nothing else — never `text/disabled`, which is a content token. 4.6:1. | — |
@@ -94,7 +94,7 @@ Format: light / dark.
 | `text/on-action-success` | `#FFFFFF` / `#0B0A0F` | Label on `action/filled/success`. Nothing else. Mode-split, same as `text/on-action`: white in light, near-black in dark. The one label pairing in this system with no contrast audit behind it. On the light success fill white measures 3.42:1 and near-black 5.77:1, but near-black on a saturated mid-green reads as smudged — WCAG's luminance-only ratio does not model that. The pairing was dropped from the audit by decision; changing `action/filled/success` will not fail a build here. | — |
 | `text/link` | `#0867B1` / `#87C2FE` | Tappable text: inline links and the label of a TEXT button. Not rated on `container/subsurface` or `action/selected` — measured 2.67-3.46:1 across the registered credit lines once BOTH are brand-derived, and never above 3.59:1 across the 216-seed sweep. Use `text/primary` on either. The neutral fallback is `feedback/info-text`'s value in both modes — the blue a link reads as when no credit line has resolved, rather than the near-black/near-white it used to inherit from the text ramp. BRAND-DERIVED. This value is the neutral fallback — used before a credit line resolves, and by any brand-agnostic surface (marketing, a program-less login screen). Once a credit line is known, the runtime brand engine (tokens/brand-engine.md) overrides this same identifier with that credit line's accent tone; the swap is a cross-fade, not a reload. | 5.86 / 7.06 |
 | `text/cursor` | `#0B0A0F` / `#F3F3F6` | The caret in a text field. Nothing else. BRAND-DERIVED, to the same value as `border/focus` — a caret and a focus ring are one signal on one control, both saying THIS is where typing goes. This value is the neutral fallback shown before a credit line resolves. Left unbound, Material resolves the caret to its primary slot, which in this system is `action/filled/neutral` charcoal — a credit line's field would blink in QuickFi's grey. Rated as a graphic (3:1), not as text: a caret is a thin mark, not something anyone reads. Measured against `container/subsurface`, `container/surface` and `container/background`. | 13.87 / 9.87 |
-| `text/selection-bg` | `#C9C9CE` / `#494844` | The wash behind selected text INSIDE a field. Nothing else. BRAND-DERIVED, and deliberately NOT the same token as `action/selected`. A selected row sits on `container/surface` or surface-1; selected text sits in the `container/subsurface` well of an input. Different backdrop, different separation obligation, so they cannot share one value — the two only share a starting point, because the neutral is the neutral. `text/primary` must clear 4.5:1 on it. That is the pairing Material never audits, and the reason an unbound selection wash is a risk on a recessed field. | 11.96 / 8.27 |
+| `text/selection-bg` | `#C9C9CE` / `#494844` | The wash behind selected text INSIDE a field. Nothing else. BRAND-DERIVED, and deliberately NOT the same token as `action/selected`. A selected chip or tab sits on `container/surface` or surface-1; selected text sits inside a field — on `container/background` or `container/surface` now that an enabled field has no fill, and on `container/subsurface` when the field is disabled. Different backdrop, different separation obligation, so they cannot share one value — the two only share a starting point, because the neutral is the neutral. `text/primary` must clear 4.5:1 on it. That is the pairing Material never audits, and the reason an unbound selection wash is a risk in a field. | 11.96 / 8.27 |
 
 ### Action — fills of an interactive control, by intent and state
 
@@ -115,8 +115,9 @@ SUCCESS is not a BRAND intent under another name. Its hue is aligned to `feedbac
 | Token | Values | Use |
 |---|---|---|
 | `action/filled/disabled` | `#DDDDE7` / `#494950` | The ONE disabled fill, shared by every intent — a dead button has no intent. Desaturated — reads inert, not brand. Pair with `text/on-action-disabled`. |
-| `action/selected` | `#C9C9CE` / `#494844` | The ONLY token in the system whose job is purely interaction state, not structure. Pressed fill for an OUTLINE or TEXT button; fill for a selected row, chip or tab. Audited against both `container/surface` and `container/surface-1` — the two real layers it sits on top of — not just one. Takes `text/primary` only — `text/link` is not rated on it, same as `container/subsurface`. BRAND-DERIVED. This value is the neutral fallback used before a credit line resolves; the runtime brand engine (tokens/brand-engine.md) then washes it with that credit line's hue, one chroma step stronger than the container wash, and keeps its own separation floors — including one against `action/filled/disabled` that no static audit ever measured. |
-| `border/default` | `#D4D4D4` / `#54545D` | Hairlines, dividers, input strokes, table rules — and the border of a DISABLED outline button. NOT a control boundary: at 1.48:1 it cannot carry one. |
+| `action/selected` | `#C9C9CE` / `#494844` | The ONLY token in the system whose job is purely interaction state, not structure. Pressed fill for an OUTLINE or TEXT button; fill for a selected chip or tab. NOT a selected row — that is a 1px `brand/accent` border on containerSurface, no fill. Audited against both `container/surface` and `container/surface-1` — the two real layers it sits on top of — not just one. Takes `text/primary` only — `text/link` is not rated on it, same as `container/subsurface`. BRAND-DERIVED. This value is the neutral fallback used before a credit line resolves; the runtime brand engine (tokens/brand-engine.md) then washes it with that credit line's hue, one chroma step stronger than the container wash, and keeps its own separation floors — including one against `action/filled/disabled` that no static audit ever measured. |
+| `border/default` | `#D4D4D4` / `#54545D` | Hairlines, dividers, table rules — plus the stroke of a DISABLED field. Never a button outline, enabled or disabled: a disabled one takes `action/outline-disabled`. NOT a control boundary: at 1.48:1 it cannot carry one. |
+| `border/control` | `#858589` / `#7D7D83` | Resting boundary of a text field — on a card or directly on the page. The field has no fill; this stroke is what draws it. A control boundary: clears 3:1 against `container/background` and `container/surface` in both modes, which `border/default`, a hairline, cannot. Deliberately far lighter than `action/outline` — that is label ink, and as a field edge it reads as a heavy box. NOT brand-derived, and rated on background and surface only: it is under 3:1 on surface-1 and surface-2. |
 | `border/focus` | `#0B0A0F` / `#F3F3F6` | Focus ring. 2pt, never thinner. BRAND-DERIVED, same override relationship as `text/link`: this value is the neutral fallback pre-resolution; the runtime brand engine (tokens/brand-engine.md) supplies the credit line's tone once known. |
 
 ### Feedback — three roles per status, always used together
@@ -330,16 +331,34 @@ Press feedback on outline and text tiers is deliberately subtle (1.11–1.21) be
 
 **Card** — `container/surface` fill, `radius/xl` (16dp) or larger — a floor, not a value; see *Radius* above — `spacing/sm` to `spacing/md` padding. No border needed on a tinted background.
 
-**Text input** — `container/subsurface` fill, `radius/md`, `touch/control-height` min height, `text/primary` value, `text/secondary` placeholder (NOT `text/tertiary` — it measures 3.62:1 light / 3.86:1 dark in this well, below the 4.5:1 floor). On focus, `border/focus` at 2px. On web this is `.qf-input`, which also binds the caret to `text/cursor` and selected text to `text/selection-bg` — never leave a field on the browser's default placeholder grey, which measures about 3.2:1 light / 2.4:1 dark in this well.
+**Text input** — NO fill, a `border/control` border at `border/width` (2px), `radius/md`, `touch/control-height` min height, `text/primary` value, `text/secondary` placeholder (NOT `text/tertiary`). On focus the border becomes `border/focus` at the same 2px — the colour changes, the size never does, so nothing shifts. On web this is `.qf-input`, which also binds the caret to `text/cursor` and selected text to `text/selection-bg` — never leave a field on the browser's default placeholder grey.
 
-**A field keeps `border/default` as its border colour wherever it sits** — one field, one look. The *width* is the platform's default, never `border/width`. What changes with the backdrop is only how much work that border is doing:
+**On Android, set the field's colours at the call site — the theme does not do it for you.** Stock `OutlinedTextField` reads Material's `outline` slot, which is bound to `action/outline` (Checkbox, RadioButton and Switch share that slot), so an unconfigured field draws the heavy ink border this recipe forbids. Every `OutlinedTextField` takes:
 
-| Field sits on | `subsurface` vs its backdrop | `border/default` vs its backdrop |
-|---|---|---|
-| `container/surface` (or `-surface-1`, `-surface-2`) | 1.42:1 / 1.21:1 — the fill draws the well | 1.48:1 / 1.77:1 — the stroke finishes it |
-| `container/background` | 1.26:1 / 1.42:1 — clears the 1.10:1 floor, so the fill draws the well here too | 1.31:1 / 2.07:1 — under the 3:1 WCAG 1.4.11 asks of a control boundary, so the stroke is not what identifies the field |
+```kotlin
+colors = OutlinedTextFieldDefaults.colors(
+    unfocusedBorderColor      = QuickFiTheme.colors.borderControl,
+    focusedBorderColor        = QuickFiTheme.colors.borderFocus,
+    unfocusedPlaceholderColor = QuickFiTheme.colors.textSecondary,
+    focusedPlaceholderColor   = QuickFiTheme.colors.textSecondary,
+    disabledBorderColor       = QuickFiTheme.colors.border,
+    disabledContainerColor    = QuickFiTheme.colors.subsurface,
+    disabledTextColor         = QuickFiTheme.colors.textDisabled,
+)
+```
 
-**The fill identifies the field; the stroke never does.** `container/subsurface` was darkened to make that true on the page — it separated at only 1.06:1 from `container/background` before, so a field there was drawn by neither its fill nor its edge. `border/default` stays under the 3:1 a control boundary would need on either backdrop, which is a deliberate exception of the same kind `action/outline-disabled` carries at 2.12:1 — recorded so nobody reads it as a bug and "fixes" it by darkening the stroke, which would degrade every divider on a raised surface. A field still needs a **visible label**: placeholder-only fields are not sufficient.
+Never use the filled `TextField` — its container is the grey fill that reads as disabled. Known gap, accepted for now: stock `OutlinedTextField` has no border-thickness parameter, so on Android the border is 1dp at rest and 2dp focused rather than 2dp throughout. Do not hand-build a decoration box to close it.
+
+**Disabled text input** — `container/subsurface` fill, `border/default` stroke, `text/disabled` value. A grey fill means *unavailable* and nothing else, which is exactly why an enabled field does not carry one: filled and enabled read as disabled.
+
+**The stroke identifies the field**, wherever it sits — one field, one look:
+
+| Field sits on | `border/control` vs its backdrop |
+|---|---|
+| `container/surface` | 3.68:1 / 3.24:1 |
+| `container/background` | 3.26:1 / 3.79:1 |
+
+Both clear the 3:1 WCAG 1.4.11 asks of a control boundary, in both modes, and both are rows in `tokens/audit.json`. `border/control` is NOT rated on `container/surface-1` (2.87:1 / 2.87:1) or `container/surface-2` (2.54:1 / 2.54:1) — do not put a field there. Never use `border/default` (a hairline) or `action/outline` (label ink — a heavy box) as an enabled field's border. A field still needs a **visible label**: placeholder-only fields are not sufficient.
 
 A field is the only thing that may sit directly on the background. Cards, rows, banners and every other control still sit on a surface.
 
@@ -349,7 +368,9 @@ A field is the only thing that may sit directly on the background. Cards, rows, 
 
 **Count badge** — `feedback/badge` fill, fully rounded, `text/on-badge` numeral in `caption` at `label` weight, tabular figures. Minimum 16pt diameter, hit area untouched — a badge is not a target. Never `feedback/error` as the fill.
 
-**Selected row / chip / tab** — `action/selected` fill with `text/primary`. Never `text/link` on it — measurably fails the text floor in every registered credit line. `action/selected` **is** brand-derived, and it reverses an earlier rule that read "selection is not a brand moment": a neutral grey selection sitting on hue-washed surfaces reads as drained, which is what disabled looks like, and in dark mode the static value measured 1.005:1 against `action/filled/disabled` — indistinguishable. `tokens/audit.json` could not catch that, because the two are never rendered on top of each other, only confused with each other. It carries one chroma step more tint than the surfaces beneath it and never more than `brand/accent`. See `tokens/brand-engine.md`, "Why `action/selected` is derived now".
+**Selected row** — stays `container/surface` and takes a 1px `brand/accent` border; `text/primary` label. No fill: the `action/selected` wash stretched across a full-width row reads as a disabled row, not a chosen one. The border is 1px, not `border/width` (2px), on purpose — the focus ring is 2px at a 2px offset, so a selected row and a focused row stay different marks and a row that is both shows both. Draw it inside the row's box so selecting never shifts layout. Rated on `container/surface` only, where `brand/accent` clears the 3:1 graphic floor in every credit line.
+
+**Selected chip / tab** — `action/selected` fill with `text/primary`. Never `text/link` on it — measurably fails the text floor in every registered credit line. `action/selected` **is** brand-derived, and it reverses an earlier rule that read "selection is not a brand moment": a neutral grey selection sitting on hue-washed surfaces reads as drained, which is what disabled looks like, and in dark mode the static value measured 1.005:1 against `action/filled/disabled` — indistinguishable. `tokens/audit.json` could not catch that, because the two are never rendered on top of each other, only confused with each other. It carries one chroma step more tint than the surfaces beneath it and never more than `brand/accent`. See `tokens/brand-engine.md`, "Why `action/selected` is derived now".
 
 **Currency or rate** — pick the rung by how much of the screen the number is answering for, not by how big the number is. `numericXl` (20) is the amount a card is about and is mobile's ceiling; `numericXxl` (32) is the web-only hero. `numericLg` (16) sits level with `label` and `body`, so an amount can share a line with words without out-shouting them. `numericMd` (14) is the table cell and the list row's trailing amount. `numericSm` (12) is a secondary figure beside a larger one. `numericXs` (10) is numerals only — chart axis ticks, dense grid captions — and never words. Tabular figures on, `text/primary`.
 
@@ -411,7 +432,7 @@ Cue 1 costs nothing at the call site by comparison: `NavigationBarItem` already 
 
 **Do not treat the indicator itself as the non-colour cue.** It is a fill, and a faint one: `action/selected` measures **1.29:1** against `container/surface-1` in light and **1.28:1** in dark as static values, and **1.17–1.53:1** across every registered credit line once the brand engine derives it. `tokens/audit.json` rates that pair `sep` — a separation obligation (1.10, "you can tell one surface from another"), not the 3:1 a graphic cue that carries information owes. A pill at 1.3:1 reads as decoration. The selected/unselected label delta is no better on its own: `text/primary` against `text/secondary` is 1.76:1 in light and **1.13:1** in dark, which is why a nav bar relying on colour alone had a selected tab indistinguishable from its neighbours.
 
-Raising the indicator to a real 3:1 obligation would mean moving `action/selected` or `container/surface-1` apart and re-auditing every pairing that touches either — a visual change to every selected row and chip in the product. Open design question, deliberately not resolved here; the cue above is what makes the nav bar conformant today.
+Raising the indicator to a real 3:1 obligation would mean moving `action/selected` or `container/surface-1` apart and re-auditing every pairing that touches either — a visual change to every selected chip and tab in the product. Open design question, deliberately not resolved here; the cue above is what makes the nav bar conformant today.
 
 What *does* cross platforms: the tokens, the type roles, the iconography, the copy, and the information architecture. That is what makes it recognisably the same product. The container is not.
 

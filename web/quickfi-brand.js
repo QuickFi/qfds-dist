@@ -56,7 +56,7 @@
  *     generic shell) without touching the dark-ladder or separation
  *     guarantees the static tier already proved.
  *   action/selected          — the SAME identifier as the static tier: the
- *     selection wash under a selected row, chip or tab, and the pressed fill
+ *     selection wash under a selected chip or tab, and the pressed fill
  *     of an OUTLINE/TEXT button. Given the credit line's hue at the tonal-
  *     card chroma cap — a step more colour than the ambient surface wash
  *     above, because it has to read as a deliberate selection ON those
@@ -291,7 +291,7 @@ function tintSurface(hex, H) {
  *   - text/primary on it at TEXT_MIN (tokens/audit.json's "text/primary on
  *     selected"),
  *   - SEP_MIN against tinted container/surface AND container/surface-1, the
- *     two layers a selected row actually sits on,
+ *     two layers a selected chip or tab actually sits on,
  *   - SEP_MIN against action/filled/disabled, which is NOT brand-derived and
  *     does not move. This is the obligation that did not exist before this
  *     tier: nothing audited the two against each other, because neither is
@@ -320,7 +320,7 @@ function findSelectedL(C, H, staticHex, surface, surface1, textPrimary, disabled
 }
 
 /** The selected-TEXT wash's lightness. Same search as findSelectedL against a
- * different set of layers, not a reuse of its answer: a selected row sits on
+ * different set of layers, not a reuse of its answer: a selected chip sits on
  * container/surface or surface-1, selected text sits in the container/
  * subsurface well of an input. The obligations are therefore
  *
@@ -493,6 +493,13 @@ function checkDerivation(seedHex, tokens, color) {
     check('surface-2 vs surface-1 (separation)', contrast(surface2, surface1), SEP_MIN);
     check('surface-2 vs background (separation)', contrast(surface2, background), SEP_MIN);
     check('subsurface vs surface (separation)', contrast(subsurface, surface), SEP_MIN);
+    // A field has no fill: border/control is the only thing drawing it, on a
+    // card or on the page. It is static, so the wash moves the backdrop under
+    // a fixed stroke — the 3:1 control boundary has to hold against what each
+    // seed actually produced, not just against the untinted pair audit.json sees.
+    const borderControl = color[mode]['border/control'];
+    check('border/control vs tinted surface', contrast(borderControl, surface), GRAPHIC_MIN);
+    check('border/control vs tinted background', contrast(borderControl, background), GRAPHIC_MIN);
     // The selection wash keeps every obligation the static token carried, and
     // one the static tier never measured: distinctness from the disabled fill.
     // action/filled/disabled is not brand-derived, so this is a derived value
@@ -672,6 +679,7 @@ const STATIC = {
     "text/cursor": "#0B0A0F",
     "text/selection-bg": "#C9C9CE",
     "border/default": "#D4D4D4",
+    "border/control": "#858589",
     "border/focus": "#0B0A0F",
     "action/filled/neutral": "#3A3A3C",
     "action/filled/neutral-hover": "#313133",
@@ -744,6 +752,7 @@ const STATIC = {
     "text/cursor": "#F3F3F6",
     "text/selection-bg": "#494844",
     "border/default": "#54545D",
+    "border/control": "#7D7D83",
     "border/focus": "#F3F3F6",
     "action/filled/neutral": "#EDEDED",
     "action/filled/neutral-hover": "#F2F2F2",

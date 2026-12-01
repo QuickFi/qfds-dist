@@ -156,6 +156,7 @@
 
   /* Action and border */
   --qf-border-default: #D4D4D4;
+  --qf-border-control: #858589;
   --qf-border-focus: #0B0A0F;
   --qf-action-filled-neutral: #3A3A3C;
   --qf-action-filled-neutral-hover: #313133;
@@ -242,6 +243,7 @@
 
   /* Action and border */
   --qf-border-default: #54545D;
+  --qf-border-control: #7D7D83;
   --qf-border-focus: #F3F3F6;
   --qf-action-filled-neutral: #EDEDED;
   --qf-action-filled-neutral-hover: #F2F2F2;
@@ -333,6 +335,7 @@
 
     /* Action and border */
     --qf-border-default: #54545D;
+    --qf-border-control: #7D7D83;
     --qf-border-focus: #F3F3F6;
     --qf-action-filled-neutral: #EDEDED;
     --qf-action-filled-neutral-hover: #F2F2F2;
@@ -638,24 +641,31 @@ a.qf-link {
   text-underline-offset: 3px;
 }
 
-/* The text field. A native control, so its border WIDTH is left to the
-   browser (design.md: set the field's border colour, not its width). The
-   placeholder is text/secondary — never the browser default, which measured
-   3.24:1 light / 2.37:1 dark on this fill (Chrome's #757575), and never
+/* The text field. No fill: the border/control stroke draws it, at
+   border/width, on a card or on the page (design.md, Text input). Focus swaps
+   the border COLOUR to border/focus at the same width, so nothing shifts —
+   which is why the global focus outline is dropped here and only here. The
+   grey subsurface fill belongs to the DISABLED field alone. The placeholder
+   is text/secondary — never the browser default (Chrome's #757575) and never
    text/tertiary. opacity: 1 because Firefox fades placeholders by default.
    The caret and the selection wash are brand-derived (text/cursor,
    text/selection-bg); selected text keeps text/primary, the pairing
    tokens/audit.json rates on that wash. */
 .qf-input {
-  background: var(--qf-container-subsurface);
+  background: transparent;
   color: var(--qf-text-primary);
-  border-style: solid;
-  border-color: var(--qf-border-default);
+  border: var(--qf-border-width) solid var(--qf-border-control);
   border-radius: var(--qf-radius-md);
   min-height: var(--qf-touch-control-height);
   font-family: var(--qf-font-body);
   font-size: var(--qf-body-size);
   caret-color: var(--qf-text-cursor);
+}
+.qf-input:focus-visible { border-color: var(--qf-border-focus); outline: none; }
+.qf-input:disabled {
+  background: var(--qf-container-subsurface);
+  border-color: var(--qf-border-default);
+  color: var(--qf-text-disabled);
 }
 .qf-input::placeholder { color: var(--qf-text-secondary); opacity: 1; }
 .qf-input::selection { background: var(--qf-text-selection-bg); color: var(--qf-text-primary); }
