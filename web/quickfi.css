@@ -71,6 +71,7 @@
 
   /* ---- spacing, radius, touch ---- */
   --qf-border-width: 0.125rem;   /* 2px — every border this system DRAWS: button outlines, dividers, table rules, the focus ring. A text field's resting border takes the platform default instead. */
+  --qf-spacing-xxxs: 0.125rem;   /* 2px */
   --qf-spacing-xxs: 0.25rem;   /* 4px */
   --qf-spacing-xs: 0.5rem;   /* 8px */
   --qf-spacing-sm: 0.75rem;   /* 12px */
@@ -80,7 +81,7 @@
   --qf-spacing-xxl: 2.0rem;   /* 32px */
   --qf-spacing-xxxl: 2.5rem;   /* 40px */
   --qf-spacing-huge: 3.0rem;   /* 48px */
-  --qf-radius-xs: 0.125rem;   /* 2px */
+  --qf-radius-xs: 0.25rem;   /* 4px */
   --qf-radius-sm: 0.375rem;   /* 6px */
   --qf-radius-md: 0.5rem;   /* 8px */
   --qf-radius-lg: 0.75rem;   /* 12px */
@@ -93,8 +94,12 @@
   --qf-touch-min-target: 2.75rem;   /* 44px */
   --qf-touch-min-gap: 0.5rem;   /* 8px */
   --qf-touch-control-height: 3.0rem;   /* 48px */
+  --qf-touch-control-height-lg: 2.75rem;   /* 44px */
+  --qf-touch-control-height-md: 2.5rem;   /* 40px */
+  --qf-touch-control-height-sm: 2.0rem;   /* 32px */
   --qf-touch-list-row: 3.5rem;   /* 56px */
   --qf-touch-list-row-two-line: 4.5rem;   /* 72px */
+  --qf-border-width-thin: 0.0625rem;   /* 1px */
   --qf-elevation-flat: 0.0rem;   /* 0px */
   --qf-elevation-lifted: 0.125rem;   /* 2px */
   --qf-elevation-raised: 0.25rem;   /* 4px */
@@ -133,13 +138,13 @@
   --qf-green-700: #00890B;
 
   /* Container */
-  --qf-container-background: #F1F1F4;
+  --qf-container-background: #EFF2EF;
   --qf-container-surface: #FFFFFF;
-  --qf-container-surface-1: #E3E3E8;
-  --qf-container-surface-2: #D6D6DB;
-  --qf-container-subsurface: #D8D8DB;
-  --qf-container-background-wash: #F1F1F4;
-  --qf-container-background-wash-haze: #F1F1F4;
+  --qf-container-surface-1: #DFE5DF;
+  --qf-container-surface-2: #D1D9D1;
+  --qf-container-subsurface: #D3DBD3;
+  --qf-container-background-wash: #EFF2EF;
+  --qf-container-background-wash-haze: #EFF2EF;
 
   /* Text */
   --qf-text-primary: #0B0A0F;
@@ -149,15 +154,18 @@
   --qf-text-on-action: #FFFFFF;
   --qf-text-on-action-disabled: #606067;
   --qf-text-on-badge: #FFFFFF;
-  --qf-text-on-action-success: #FFFFFF;
+  --qf-text-on-primary: #FFFFFF;
   --qf-text-link: #0867B1;
-  --qf-text-cursor: #0B0A0F;
-  --qf-text-selection-bg: #C9C9CE;
+  --qf-text-cursor: #11641E;
+  --qf-text-selection-bg: #B6D3B6;
 
   /* Action and border */
   --qf-border-default: #D4D4D4;
   --qf-border-control: #858589;
-  --qf-border-focus: #0B0A0F;
+  --qf-border-focus: #11641E;
+  --qf-action-filled-primary: #11641E;
+  --qf-action-filled-primary-hover: #105C1C;
+  --qf-action-filled-primary-pressed: #0F581A;
   --qf-action-filled-neutral: #3A3A3C;
   --qf-action-filled-neutral-hover: #313133;
   --qf-action-filled-neutral-pressed: #28282A;
@@ -165,31 +173,24 @@
   --qf-action-filled-notify-hover: #7F31B4;
   --qf-action-filled-notify-pressed: #7229A5;
   --qf-action-filled-danger: #C8102E;
-  --qf-action-filled-danger-hover: #B40E27;
-  --qf-action-filled-danger-pressed: #A00C22;
-  --qf-action-filled-success: #2E9F3C;
-  --qf-action-filled-success-hover: #2A9237;
-  --qf-action-filled-success-pressed: #288C35;
-  --qf-action-filled-info: #1778C9;
-  --qf-action-filled-info-hover: #156EB9;
-  --qf-action-filled-info-pressed: #146AB1;
   --qf-action-filled-disabled: #DDDDE7;
   --qf-action-outline: #3B3B3B;
   --qf-action-outline-disabled: #A7A7AD;
-  --qf-action-selected: #C9C9CE;
+  --qf-action-selected: #E2ECE4;
 
   /* Brand accent */
-  --qf-brand-accent: #3A3A3C;
-  --qf-brand-accent-hover: #313133;
-  --qf-brand-accent-pressed: #28282A;
+  --qf-brand-accent: #11641E;
+  --qf-brand-accent-hover: #105C1C;
+  --qf-brand-accent-pressed: #0F581A;
   --qf-text-on-brand: #FFFFFF;
-  --qf-brand-background: #C9C9CE;
+  --qf-brand-background: #DEFBDE;
   --qf-text-on-brand-background: #0B0A0F;
 
   /* Feedback */
   --qf-feedback-error: #F55155;
   --qf-feedback-error-text: #C1152B;
   --qf-feedback-error-bg: #FFE7E4;
+  --qf-feedback-error-bg-pressed: #FAD6D5;
   --qf-feedback-warning: #C77912;
   --qf-feedback-warning-text: #9B5100;
   --qf-feedback-warning-bg: #FFEEDD;
@@ -220,13 +221,13 @@
   --qf-green-700: #37A643;
 
   /* Container */
-  --qf-container-background: #242424;
-  --qf-container-surface: #2C3036;
-  --qf-container-surface-1: #393834;
-  --qf-container-surface-2: #41403C;
-  --qf-container-subsurface: #3C3C44;
-  --qf-container-background-wash: #242424;
-  --qf-container-background-wash-haze: #242424;
+  --qf-container-background: #222522;
+  --qf-container-surface: #2D312D;
+  --qf-container-surface-1: #353935;
+  --qf-container-surface-2: #3B423B;
+  --qf-container-subsurface: #383F38;
+  --qf-container-background-wash: #222522;
+  --qf-container-background-wash-haze: #222522;
 
   /* Text */
   --qf-text-primary: #F3F3F6;
@@ -236,47 +237,43 @@
   --qf-text-on-action: #090C08;
   --qf-text-on-action-disabled: #BABAC1;
   --qf-text-on-badge: #090C08;
-  --qf-text-on-action-success: #0B0A0F;
+  --qf-text-on-primary: #0B0A0F;
   --qf-text-link: #87C2FE;
-  --qf-text-cursor: #F3F3F6;
-  --qf-text-selection-bg: #494844;
+  --qf-text-cursor: #8ADF8D;
+  --qf-text-selection-bg: #374F37;
 
   /* Action and border */
   --qf-border-default: #54545D;
   --qf-border-control: #7D7D83;
-  --qf-border-focus: #F3F3F6;
+  --qf-border-focus: #8ADF8D;
+  --qf-action-filled-primary: #25AB3A;
+  --qf-action-filled-primary-hover: #36B24A;
+  --qf-action-filled-primary-pressed: #3FB552;
   --qf-action-filled-neutral: #EDEDED;
-  --qf-action-filled-neutral-hover: #F2F2F2;
-  --qf-action-filled-neutral-pressed: #F7F7F7;
+  --qf-action-filled-neutral-hover: #DEDEDE;
+  --qf-action-filled-neutral-pressed: #D0D0D0;
   --qf-action-filled-notify: #A96CD3;
   --qf-action-filled-notify-hover: #B27AD8;
   --qf-action-filled-notify-pressed: #BB88DE;
   --qf-action-filled-danger: #FF8983;
-  --qf-action-filled-danger-hover: #FF938E;
-  --qf-action-filled-danger-pressed: #FF9E99;
-  --qf-action-filled-success: #56B25C;
-  --qf-action-filled-success-hover: #64B869;
-  --qf-action-filled-success-pressed: #6ABB70;
-  --qf-action-filled-info: #66A3E2;
-  --qf-action-filled-info-hover: #72AAE4;
-  --qf-action-filled-info-pressed: #78AEE5;
   --qf-action-filled-disabled: #494950;
   --qf-action-outline: #E6E6E6;
   --qf-action-outline-disabled: #68686F;
-  --qf-action-selected: #494844;
+  --qf-action-selected: #384639;
 
   /* Brand accent */
-  --qf-brand-accent: #EDEDED;
-  --qf-brand-accent-hover: #F2F2F2;
-  --qf-brand-accent-pressed: #F7F7F7;
-  --qf-text-on-brand: #090C08;
-  --qf-brand-background: #494844;
+  --qf-brand-accent: #8ADF8D;
+  --qf-brand-accent-hover: #93E296;
+  --qf-brand-accent-pressed: #98E39B;
+  --qf-text-on-brand: #0B0A0F;
+  --qf-brand-background: #243C25;
   --qf-text-on-brand-background: #F3F3F6;
 
   /* Feedback */
   --qf-feedback-error: #F97774;
   --qf-feedback-error-text: #FFA19D;
   --qf-feedback-error-bg: #562D2C;
+  --qf-feedback-error-bg-pressed: #643635;
   --qf-feedback-warning: #D19251;
   --qf-feedback-warning-text: #EDB073;
   --qf-feedback-warning-bg: #4A3623;
@@ -312,13 +309,13 @@
     --qf-green-700: #37A643;
 
     /* Container */
-    --qf-container-background: #242424;
-    --qf-container-surface: #2C3036;
-    --qf-container-surface-1: #393834;
-    --qf-container-surface-2: #41403C;
-    --qf-container-subsurface: #3C3C44;
-    --qf-container-background-wash: #242424;
-    --qf-container-background-wash-haze: #242424;
+    --qf-container-background: #222522;
+    --qf-container-surface: #2D312D;
+    --qf-container-surface-1: #353935;
+    --qf-container-surface-2: #3B423B;
+    --qf-container-subsurface: #383F38;
+    --qf-container-background-wash: #222522;
+    --qf-container-background-wash-haze: #222522;
 
     /* Text */
     --qf-text-primary: #F3F3F6;
@@ -328,47 +325,43 @@
     --qf-text-on-action: #090C08;
     --qf-text-on-action-disabled: #BABAC1;
     --qf-text-on-badge: #090C08;
-    --qf-text-on-action-success: #0B0A0F;
+    --qf-text-on-primary: #0B0A0F;
     --qf-text-link: #87C2FE;
-    --qf-text-cursor: #F3F3F6;
-    --qf-text-selection-bg: #494844;
+    --qf-text-cursor: #8ADF8D;
+    --qf-text-selection-bg: #374F37;
 
     /* Action and border */
     --qf-border-default: #54545D;
     --qf-border-control: #7D7D83;
-    --qf-border-focus: #F3F3F6;
+    --qf-border-focus: #8ADF8D;
+    --qf-action-filled-primary: #25AB3A;
+    --qf-action-filled-primary-hover: #36B24A;
+    --qf-action-filled-primary-pressed: #3FB552;
     --qf-action-filled-neutral: #EDEDED;
-    --qf-action-filled-neutral-hover: #F2F2F2;
-    --qf-action-filled-neutral-pressed: #F7F7F7;
+    --qf-action-filled-neutral-hover: #DEDEDE;
+    --qf-action-filled-neutral-pressed: #D0D0D0;
     --qf-action-filled-notify: #A96CD3;
     --qf-action-filled-notify-hover: #B27AD8;
     --qf-action-filled-notify-pressed: #BB88DE;
     --qf-action-filled-danger: #FF8983;
-    --qf-action-filled-danger-hover: #FF938E;
-    --qf-action-filled-danger-pressed: #FF9E99;
-    --qf-action-filled-success: #56B25C;
-    --qf-action-filled-success-hover: #64B869;
-    --qf-action-filled-success-pressed: #6ABB70;
-    --qf-action-filled-info: #66A3E2;
-    --qf-action-filled-info-hover: #72AAE4;
-    --qf-action-filled-info-pressed: #78AEE5;
     --qf-action-filled-disabled: #494950;
     --qf-action-outline: #E6E6E6;
     --qf-action-outline-disabled: #68686F;
-    --qf-action-selected: #494844;
+    --qf-action-selected: #384639;
 
     /* Brand accent */
-    --qf-brand-accent: #EDEDED;
-    --qf-brand-accent-hover: #F2F2F2;
-    --qf-brand-accent-pressed: #F7F7F7;
-    --qf-text-on-brand: #090C08;
-    --qf-brand-background: #494844;
+    --qf-brand-accent: #8ADF8D;
+    --qf-brand-accent-hover: #93E296;
+    --qf-brand-accent-pressed: #98E39B;
+    --qf-text-on-brand: #0B0A0F;
+    --qf-brand-background: #243C25;
     --qf-text-on-brand-background: #F3F3F6;
 
     /* Feedback */
     --qf-feedback-error: #F97774;
     --qf-feedback-error-text: #FFA19D;
     --qf-feedback-error-bg: #562D2C;
+    --qf-feedback-error-bg-pressed: #643635;
     --qf-feedback-warning: #D19251;
     --qf-feedback-warning-text: #EDB073;
     --qf-feedback-warning-bg: #4A3623;
@@ -406,10 +399,30 @@
    writes cannot differ. A browser without @property cuts instead of fading:
    the colours still land, the transition is simply absent.
    --------------------------------------------------------------- */
+@property --qf-action-filled-primary {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #11641E;
+}
+@property --qf-action-filled-primary-hover {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #105C1C;
+}
+@property --qf-action-filled-primary-pressed {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0F581A;
+}
+@property --qf-text-on-primary {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #FFFFFF;
+}
 @property --qf-container-background {
   syntax: '<color>';
   inherits: true;
-  initial-value: #F1F1F4;
+  initial-value: #EFF2EF;
 }
 @property --qf-container-surface {
   syntax: '<color>';
@@ -419,37 +432,37 @@
 @property --qf-container-surface-1 {
   syntax: '<color>';
   inherits: true;
-  initial-value: #E3E3E8;
+  initial-value: #DFE5DF;
 }
 @property --qf-container-surface-2 {
   syntax: '<color>';
   inherits: true;
-  initial-value: #D6D6DB;
+  initial-value: #D1D9D1;
 }
 @property --qf-container-subsurface {
   syntax: '<color>';
   inherits: true;
-  initial-value: #D8D8DB;
+  initial-value: #D3DBD3;
 }
 @property --qf-action-selected {
   syntax: '<color>';
   inherits: true;
-  initial-value: #C9C9CE;
+  initial-value: #E2ECE4;
 }
 @property --qf-brand-accent {
   syntax: '<color>';
   inherits: true;
-  initial-value: #3A3A3C;
+  initial-value: #11641E;
 }
 @property --qf-brand-accent-hover {
   syntax: '<color>';
   inherits: true;
-  initial-value: #313133;
+  initial-value: #105C1C;
 }
 @property --qf-brand-accent-pressed {
   syntax: '<color>';
   inherits: true;
-  initial-value: #28282A;
+  initial-value: #0F581A;
 }
 @property --qf-text-on-brand {
   syntax: '<color>';
@@ -459,7 +472,7 @@
 @property --qf-brand-background {
   syntax: '<color>';
   inherits: true;
-  initial-value: #C9C9CE;
+  initial-value: #DEFBDE;
 }
 @property --qf-text-on-brand-background {
   syntax: '<color>';
@@ -474,27 +487,27 @@
 @property --qf-border-focus {
   syntax: '<color>';
   inherits: true;
-  initial-value: #0B0A0F;
+  initial-value: #11641E;
 }
 @property --qf-text-cursor {
   syntax: '<color>';
   inherits: true;
-  initial-value: #0B0A0F;
+  initial-value: #11641E;
 }
 @property --qf-text-selection-bg {
   syntax: '<color>';
   inherits: true;
-  initial-value: #C9C9CE;
+  initial-value: #B6D3B6;
 }
 @property --qf-container-background-wash {
   syntax: '<color>';
   inherits: true;
-  initial-value: #F1F1F4;
+  initial-value: #EFF2EF;
 }
 @property --qf-container-background-wash-haze {
   syntax: '<color>';
   inherits: true;
-  initial-value: #F1F1F4;
+  initial-value: #EFF2EF;
 }
 
 /* [data-theme] descendants re-declare every colour themselves, so they need
@@ -502,6 +515,10 @@
    that overrides it. */
 [data-qf-brand-swap], [data-qf-brand-swap] [data-theme] {
   transition-property:
+    --qf-action-filled-primary,
+    --qf-action-filled-primary-hover,
+    --qf-action-filled-primary-pressed,
+    --qf-text-on-primary,
     --qf-container-background,
     --qf-container-surface,
     --qf-container-surface-1,
@@ -521,7 +538,31 @@
     --qf-container-background-wash,
     --qf-container-background-wash-haze;
   transition-duration: var(--qf-brand-swap);
-  transition-timing-function: var(--qf-brand-swap-ease);
+  /* One entry per property above. The primary's label snaps at the midpoint
+     instead of fading; see tokens/brand-engine.md, "The cross-fade". */
+  transition-timing-function:
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    steps(2, jump-none),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease),
+    var(--qf-brand-swap-ease);
 }
 
 /* ---------------------------------------------------------------
@@ -654,17 +695,29 @@ a.qf-link {
 .qf-input {
   background: transparent;
   color: var(--qf-text-primary);
-  border: var(--qf-border-width) solid var(--qf-border-control);
+  /* 1px at rest, 2px focused or in error. The second pixel is an inset
+     shadow, so the box never changes size. */
+  border: var(--qf-border-width-thin) solid var(--qf-border-control);
   border-radius: var(--qf-radius-md);
-  min-height: var(--qf-touch-control-height);
+  min-height: var(--qf-touch-control-height-lg);
   font-family: var(--qf-font-body);
   font-size: var(--qf-body-size);
   caret-color: var(--qf-text-cursor);
 }
-.qf-input:focus-visible { border-color: var(--qf-border-focus); outline: none; }
+.qf-input:focus-visible { border-color: var(--qf-border-focus); box-shadow: inset 0 0 0 var(--qf-border-width-thin) var(--qf-border-focus); outline: none; }
+/* Error: a 2px feedback/error border; the value stays text/primary. Pair it
+   with the error icon and a message in feedback/error-text below the field.
+   Focused, an error field keeps its red border and takes a text/primary ring,
+   because a brand-coloured ring beside a red border reads as one line under a
+   red credit line. */
+.qf-input[aria-invalid="true"] { border-color: var(--qf-feedback-error); box-shadow: inset 0 0 0 var(--qf-border-width-thin) var(--qf-feedback-error); }
+.qf-input[aria-invalid="true"]:focus-visible { outline: var(--qf-border-width) solid var(--qf-text-primary); outline-offset: var(--qf-border-width); }
+.qf-input-error { color: var(--qf-feedback-error-text); font-size: var(--qf-bodySmall-size); }
 .qf-input:disabled {
   background: var(--qf-container-subsurface);
   border-color: var(--qf-border-default);
+  /* Unavailable wins over invalid: drop the error state's second pixel. */
+  box-shadow: none;
   color: var(--qf-text-disabled);
 }
 .qf-input::placeholder { color: var(--qf-text-secondary); opacity: 1; }
@@ -678,13 +731,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline-offset: 2px;
 }
 
-/* Filled buttons come in five intents — neutral (the default: every primary
-   and secondary action binds here, brand-agnostic by design — there is no
-   BRAND intent), notify, danger, success, info — each with its own hover and
-   pressed fill and one shared disabled fill, because a dead button has no
-   intent. Every intent carries text/on-action except SUCCESS, which carries
-   text/on-action-success (see design.md, Action). The credit line's colour shows
-   up elsewhere, as an accent — never as a button fill; see
+/* Filled buttons come in three intents: primary (the default, in the credit
+   line's real colour under its own text/on-primary label), notify and danger,
+   each with its own hover and pressed fill and one shared disabled fill,
+   because a dead button has no intent. See design.md, Action, and
    tokens/brand-engine.md. */
 .qf-button-filled {
   /* A transparent edge: invisible normally, painted by the system in forced
@@ -693,40 +743,33 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
      does not grow; :focus-visible replaces it with the real ring. */
   outline: var(--qf-border-width) solid transparent;
   outline-offset: calc(-1 * var(--qf-border-width));
-  background: var(--qf-action-filled-neutral);
-  color: var(--qf-text-on-action);
-  border-radius: var(--qf-radius-lg);
-  min-height: var(--qf-touch-control-height);
+  background: var(--qf-action-filled-primary);
+  color: var(--qf-text-on-primary);
+  border-radius: var(--qf-radius-md);
+  min-height: var(--qf-touch-control-height-lg);
+  padding-inline: var(--qf-spacing-lg);
   font-family: var(--qf-font-body);
   font-size: var(--qf-label-size);
   font-weight: var(--qf-label-weight);
   border: 0;
   cursor: pointer;
 }
-.qf-button-filled:hover { background: var(--qf-action-filled-neutral-hover); }
-.qf-button-filled:active { background: var(--qf-action-filled-neutral-pressed); }
-.qf-button-filled--notify { background: var(--qf-action-filled-notify); }
+.qf-button-filled:hover { background: var(--qf-action-filled-primary-hover); }
+.qf-button-filled:active { background: var(--qf-action-filled-primary-pressed); }
+.qf-button-filled--notify { background: var(--qf-action-filled-notify); color: var(--qf-text-on-action); }
 .qf-button-filled--notify:hover { background: var(--qf-action-filled-notify-hover); }
 .qf-button-filled--notify:active { background: var(--qf-action-filled-notify-pressed); }
-/* Danger: terminal and destructive actions only — never the primary path,
-   always behind a confirmation. */
-.qf-button-filled--danger { background: var(--qf-action-filled-danger); }
-.qf-button-filled--danger:hover { background: var(--qf-action-filled-danger-hover); }
-.qf-button-filled--danger:active { background: var(--qf-action-filled-danger-pressed); }
-/* Success: a positive, affirming action the product calls out. Its own label
-   token — white in light is a deliberate, unaudited exception. */
-.qf-button-filled--success { background: var(--qf-action-filled-success); color: var(--qf-text-on-action-success); }
-.qf-button-filled--success:hover { background: var(--qf-action-filled-success-hover); }
-.qf-button-filled--success:active { background: var(--qf-action-filled-success-pressed); }
-/* Info: an advisory action next to an informational message. */
-.qf-button-filled--info { background: var(--qf-action-filled-info); }
-.qf-button-filled--info:hover { background: var(--qf-action-filled-info-hover); }
-.qf-button-filled--info:active { background: var(--qf-action-filled-info-pressed); }
+/* Danger: terminal and destructive actions only, never the primary path. A
+   PALE fill, so a red credit line's primary cannot be mistaken for it. A pale
+   fill has little room to darken under its label: hover adds a 1px border in
+   the label colour, pressed keeps it over feedback/error-bg-pressed. The
+   border is an inset shadow so the box does not grow. */
+.qf-button-filled--danger { background: var(--qf-feedback-error-bg); color: var(--qf-feedback-error-text); }
+.qf-button-filled--danger:hover { background: var(--qf-feedback-error-bg); box-shadow: inset 0 0 0 var(--qf-border-width-thin) var(--qf-feedback-error-text); }
+.qf-button-filled--danger:active { background: var(--qf-feedback-error-bg-pressed); box-shadow: inset 0 0 0 var(--qf-border-width-thin) var(--qf-feedback-error-text); }
 .qf-button-filled:disabled,
 .qf-button-filled--notify:disabled,
 .qf-button-filled--danger:disabled,
-.qf-button-filled--success:disabled,
-.qf-button-filled--info:disabled,
 .qf-button-filled[aria-disabled="true"] {
   background: var(--qf-action-filled-disabled);
   color: var(--qf-text-on-action-disabled);
@@ -743,16 +786,19 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 .qf-button-outline {
   background: transparent;
   color: var(--qf-text-secondary);
-  border: var(--qf-border-width) solid var(--qf-action-outline);
-  border-radius: var(--qf-radius-lg);
-  min-height: var(--qf-touch-control-height);
+  border: var(--qf-border-width-thin) solid var(--qf-action-outline);
+  border-radius: var(--qf-radius-md);
+  min-height: var(--qf-touch-control-height-lg);
+  padding-inline: var(--qf-spacing-lg);
   font-family: var(--qf-font-body);
   font-size: var(--qf-label-size);
   font-weight: var(--qf-label-weight);
   cursor: pointer;
 }
-.qf-button-outline:hover,
-.qf-button-outline:active { background: var(--qf-action-selected); }
+/* The quiet button never takes a fill: hovered, the stroke and the label take
+   the accent; pressed, the accent's pressed tone. */
+.qf-button-outline:hover { border-color: var(--qf-brand-accent); color: var(--qf-brand-accent); }
+.qf-button-outline:active { border-color: var(--qf-brand-accent-pressed); color: var(--qf-brand-accent-pressed); }
 .qf-button-outline:disabled,
 .qf-button-outline[aria-disabled="true"] {
   border-color: var(--qf-action-outline-disabled);
@@ -765,22 +811,115 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: var(--qf-border-width) solid transparent;
   outline-offset: calc(-1 * var(--qf-border-width));
   background: transparent;
-  color: var(--qf-text-link);
+  color: var(--qf-text-primary);
   border: 0;
-  border-radius: var(--qf-radius-lg);
-  min-height: var(--qf-touch-control-height);
+  border-radius: var(--qf-radius-md);
+  min-height: var(--qf-touch-control-height-lg);
+  padding-inline: var(--qf-spacing-lg);
   font-family: var(--qf-font-body);
   font-size: var(--qf-label-size);
   font-weight: var(--qf-label-weight);
   cursor: pointer;
 }
-/* Label shifts to text/primary on the action/selected wash — text/link
-   measures 3.14:1 light / 3.22:1 dark there (QuickFi's own seed) and is
-   not permitted. */
+/* A button is not a link: text/primary, no underline. Hover and press are
+   the action/selected wash. */
 .qf-button-text:hover,
-.qf-button-text:active { background: var(--qf-action-selected); color: var(--qf-text-primary); }
+.qf-button-text:active { background: var(--qf-action-selected); }
 .qf-button-text:disabled,
 .qf-button-text[aria-disabled="true"] { color: var(--qf-text-disabled); background: transparent; cursor: default; }
+
+/* Button sizes. Large is the button above: on web touch/control-height-lg
+   (44), the label role, spacing/lg at the sides. iOS and Android have one
+   size, touch/control-height (48).
+   Medium and small are WEB ONLY, for a pointer: add the modifier to any tier.
+   Both take controlLabel; no size has its own type role. Radius, border and
+   colour do not change with size. On a coarse pointer both grow back to
+   touch/min-target, because a 32px target is not a touch target. */
+.qf-button-md {
+  min-height: var(--qf-touch-control-height-md);
+  padding-inline: var(--qf-spacing-md);
+  font-size: var(--qf-controlLabel-size);
+  line-height: var(--qf-controlLabel-line);
+  font-weight: var(--qf-controlLabel-weight);
+}
+.qf-button-sm {
+  min-height: var(--qf-touch-control-height-sm);
+  padding-inline: var(--qf-spacing-sm);
+  font-size: var(--qf-controlLabel-size);
+  line-height: var(--qf-controlLabel-line);
+  font-weight: var(--qf-controlLabel-weight);
+}
+@media (pointer: coarse) {
+  .qf-button-md,
+  .qf-button-sm { min-height: var(--qf-touch-min-target); }
+}
+
+/* Busy: the button started a call the customer waits on. A ring before the
+   label, in the label's own colour; the fill and label stay, because the
+   disabled colours would say the action is unavailable. Under reduced motion
+   the reset at the foot of this file holds the ring still. The APP ignores
+   clicks while busy: pointer-events: none here would hand the click to a
+   clickable row or card behind the button. */
+.qf-button-filled[aria-busy="true"],
+.qf-button-outline[aria-busy="true"],
+.qf-button-text[aria-busy="true"] { cursor: progress; }
+.qf-button-filled[aria-busy="true"]::before,
+.qf-button-outline[aria-busy="true"]::before,
+.qf-button-text[aria-busy="true"]::before {
+  content: "";
+  display: inline-block;
+  box-sizing: border-box;
+  width: var(--qf-icon-sm);
+  height: var(--qf-icon-sm);
+  margin-inline-end: var(--qf-spacing-xs);
+  vertical-align: -0.1875rem;
+  border: var(--qf-border-width) solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: qf-spin 0.8s linear infinite;
+}
+@keyframes qf-spin { to { transform: rotate(360deg); } }
+
+/* Icon button: a glyph with no label, for an action repeated on every row.
+   Always give it an aria-label. Hover and pressed are the text button's. */
+.qf-button-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--qf-touch-control-height-md);
+  min-height: var(--qf-touch-control-height-md);
+  padding: 0;
+  border: 0;
+  border-radius: var(--qf-radius-md);
+  background: transparent;
+  color: var(--qf-text-primary);
+  cursor: pointer;
+  /* Painted by the system in forced colours, as on the other buttons. */
+  outline: var(--qf-border-width) solid transparent;
+  outline-offset: calc(-1 * var(--qf-border-width));
+}
+.qf-button-icon:hover,
+.qf-button-icon:active { background: var(--qf-action-selected); }
+.qf-button-icon--danger { color: var(--qf-feedback-error-text); }
+.qf-button-icon--danger:hover,
+.qf-button-icon--danger:active { background: var(--qf-feedback-error-bg); }
+.qf-button-icon:disabled,
+.qf-button-icon[aria-disabled="true"] { color: var(--qf-text-disabled); background: transparent; cursor: default; }
+@media (pointer: coarse) {
+  .qf-button-icon { min-width: var(--qf-touch-min-target); min-height: var(--qf-touch-min-target); }
+}
+
+/* The star on a required field's label. aria-hidden it; the control itself
+   carries required. */
+.qf-required { color: var(--qf-feedback-error-text); }
+
+/* A table or group that reads as one unit inside a card. A grouping line,
+   not a control boundary. */
+.qf-box {
+  padding: var(--qf-spacing-sm);
+  border: var(--qf-border-width-thin) solid var(--qf-border-default);
+  border-radius: var(--qf-radius-lg);
+}
 
 /* The background is always tinted, so a surface reads by fill and needs no
    border. Nothing sits directly on the background except section headers. */
@@ -806,13 +945,13 @@ body {
   background-attachment: fixed;
   color: var(--qf-text-primary);
 }
-/* A surface class is a card: radius/xl is the card FLOOR (design.md, Radius),
-   so these sit on it. radius/lg is the button value, never a card's. */
+/* A surface class is a card: radius/lg is the card FLOOR (design.md, Radius),
+   so these sit on it. radius/md is the button value, never a card's. */
 @media (min-width: 720px) { :root { --qf-gutter: 24px; } }
 
-.qf-surface { background: var(--qf-container-surface); border-radius: var(--qf-radius-xl); }
-.qf-surface-1 { background: var(--qf-container-surface-1); border-radius: var(--qf-radius-xl); }
-.qf-surface-2 { background: var(--qf-container-surface-2); border-radius: var(--qf-radius-xl); }
+.qf-surface { background: var(--qf-container-surface); border-radius: var(--qf-radius-lg); }
+.qf-surface-1 { background: var(--qf-container-surface-1); border-radius: var(--qf-radius-lg); }
+.qf-surface-2 { background: var(--qf-container-surface-2); border-radius: var(--qf-radius-lg); }
 /* Same transparent edge as the buttons: a surface reads by fill alone, and
    forced colours removes the fill. */
 .qf-surface, .qf-surface-1, .qf-surface-2 {
@@ -850,20 +989,20 @@ body {
    contract, this is its web rendering.
    --------------------------------------------------------------- */
 :root {
-  --qf-shadow-lifted: 0 1px 3px rgba(11, 10, 15, 0.08), 0 1px 2px rgba(11, 10, 15, 0.04);
-  --qf-shadow-raised: 0 3px 8px rgba(11, 10, 15, 0.10), 0 1px 3px rgba(11, 10, 15, 0.06);
-  --qf-shadow-floating: 0 8px 24px rgba(11, 10, 15, 0.12), 0 2px 6px rgba(11, 10, 15, 0.08);
+  --qf-shadow-lifted: 0 1px 3px color-mix(in srgb, var(--qf-shadow-tint) 8%, transparent), 0 1px 2px color-mix(in srgb, var(--qf-shadow-tint) 4%, transparent);
+  --qf-shadow-raised: 0 3px 8px color-mix(in srgb, var(--qf-shadow-tint) 10%, transparent), 0 1px 3px color-mix(in srgb, var(--qf-shadow-tint) 6%, transparent);
+  --qf-shadow-floating: 0 8px 24px color-mix(in srgb, var(--qf-shadow-tint) 12%, transparent), 0 2px 6px color-mix(in srgb, var(--qf-shadow-tint) 8%, transparent);
 }
 [data-theme="dark"] {
-  --qf-shadow-lifted: 0 1px 3px rgba(0, 0, 0, 0.40), 0 1px 2px rgba(0, 0, 0, 0.28);
-  --qf-shadow-raised: 0 3px 8px rgba(0, 0, 0, 0.48), 0 1px 3px rgba(0, 0, 0, 0.32);
-  --qf-shadow-floating: 0 8px 24px rgba(0, 0, 0, 0.56), 0 2px 6px rgba(0, 0, 0, 0.40);
+  --qf-shadow-lifted: 0 1px 3px color-mix(in srgb, var(--qf-shadow-tint) 40%, transparent), 0 1px 2px color-mix(in srgb, var(--qf-shadow-tint) 28%, transparent);
+  --qf-shadow-raised: 0 3px 8px color-mix(in srgb, var(--qf-shadow-tint) 48%, transparent), 0 1px 3px color-mix(in srgb, var(--qf-shadow-tint) 32%, transparent);
+  --qf-shadow-floating: 0 8px 24px color-mix(in srgb, var(--qf-shadow-tint) 56%, transparent), 0 2px 6px color-mix(in srgb, var(--qf-shadow-tint) 40%, transparent);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --qf-shadow-lifted: 0 1px 3px rgba(0, 0, 0, 0.40), 0 1px 2px rgba(0, 0, 0, 0.28);
-    --qf-shadow-raised: 0 3px 8px rgba(0, 0, 0, 0.48), 0 1px 3px rgba(0, 0, 0, 0.32);
-    --qf-shadow-floating: 0 8px 24px rgba(0, 0, 0, 0.56), 0 2px 6px rgba(0, 0, 0, 0.40);
+    --qf-shadow-lifted: 0 1px 3px color-mix(in srgb, var(--qf-shadow-tint) 40%, transparent), 0 1px 2px color-mix(in srgb, var(--qf-shadow-tint) 28%, transparent);
+    --qf-shadow-raised: 0 3px 8px color-mix(in srgb, var(--qf-shadow-tint) 48%, transparent), 0 1px 3px color-mix(in srgb, var(--qf-shadow-tint) 32%, transparent);
+    --qf-shadow-floating: 0 8px 24px color-mix(in srgb, var(--qf-shadow-tint) 56%, transparent), 0 2px 6px color-mix(in srgb, var(--qf-shadow-tint) 40%, transparent);
   }
 }
 .qf-lifted { box-shadow: var(--qf-shadow-lifted); }
@@ -939,6 +1078,10 @@ body {
      above: the custom properties fade, nothing else does. */
   [data-qf-brand-swap], [data-qf-brand-swap] [data-theme] {
     transition-property:
+      --qf-action-filled-primary,
+      --qf-action-filled-primary-hover,
+      --qf-action-filled-primary-pressed,
+      --qf-text-on-primary,
       --qf-container-background,
       --qf-container-surface,
       --qf-container-surface-1,
@@ -958,6 +1101,28 @@ body {
       --qf-container-background-wash,
       --qf-container-background-wash-haze !important;
     transition-duration: var(--qf-brand-swap-reduced) !important;
-    transition-timing-function: var(--qf-brand-swap-ease) !important;
+    transition-timing-function:
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      steps(2, jump-none),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease),
+      var(--qf-brand-swap-ease) !important;
   }
 }

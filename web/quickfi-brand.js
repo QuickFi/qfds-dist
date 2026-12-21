@@ -47,22 +47,15 @@
  * ----------------
  * Given one seed hex, returns { light: {...}, dark: {...} } where each mode
  * carries:
- *   container/background, container/surface, container/surface-1,
- *   container/surface-2, container/subsurface  — the SAME identifiers as
- *     the static tier, each given a faint wash of the credit line's hue at
- *     its own existing lightness step — only the chroma changes, and by
- *     design it barely does: this is what keeps a credit line's app feeling
- *     like its own thing (a mood, not just an accent dropped on top of a
- *     generic shell) without touching the dark-ladder or separation
- *     guarantees the static tier already proved.
+ *   container/surface, container/surface-1, container/surface-2  — the SAME
+ *     identifiers as the static tier, each given a faint wash of the credit
+ *     line's hue at its own existing lightness step — only the chroma
+ *     changes, and by design it barely does. (Light container/surface is
+ *     pure white and stays the static value.)
  *   action/selected          — the SAME identifier as the static tier: the
- *     selection wash under a selected chip or tab, and the pressed fill
- *     of an OUTLINE/TEXT button. Given the credit line's hue at the tonal-
- *     card chroma cap — a step more colour than the ambient surface wash
- *     above, because it has to read as a deliberate selection ON those
- *     surfaces rather than as more of them. Its lightness stays where the
- *     static token put it unless an obligation forces a move; see
- *     findSelectedL for the obligation that usually does, in dark mode.
+ *     fill of a selected row, chip or tab, and the pressed fill of an
+ *     OUTLINE/TEXT button. brand/accent composited over container/surface
+ *     at SELECTED_TINT (12%). Always drawn with a brand/accent border.
  *   brand/accent, brand/accent-hover, brand/accent-pressed  — chip fills, an
  *     emphasis/progress bar. Never a button fill — see tokens/source.js's
  *     Action-and-border group for why FILLED stays brand-agnostic NEUTRAL.
@@ -77,28 +70,25 @@
  *     with the static container/background token — this one lives only in
  *     this runtime output, never in tokens/values.json.)
  *   text/on-brand-background — label on brand/background.
- *   text/link, border/focus  — the SAME identifiers the static tier already
- *     defines. The app overrides them in place once a credit line resolves;
- *     tokens/values.json's text/link and border/focus values are the neutral
- *     fallback used before that.
+ *   border/focus, text/cursor  — the SAME identifiers the static tier already
+ *     defines, overridden in place with the accent once a credit line
+ *     resolves; tokens/values.json's values are the neutral fallback.
+ *   container/background, container/subsurface  — tinted like the card
+ *     tiers since 2026-12-20 (this reversed "the brand reaches less").
+ *   container/background-wash, -wash-haze  — equal to the derived page, so
+ *     the wash every platform still paints comes out flat.
+ *   text/link  — present in the output, and ALWAYS the static value.
  *
  * WHAT IT DELIBERATELY DOES NOT TOUCH
  * ------------------------------------
- * Every text/* role except text/link, every feedback/* status colour, and
- * action/filled/* for every intent — including action/filled/disabled. Those
- * are shared across every credit line, on purpose: accessibility, legibility
- * and status meaning are not a partner's to retheme. (Container surfaces and
- * action/selected get the credit line's hue, per the above — but every one of
- * them is proven not to touch the contrast or separation floors below.)
+ * Every text/* role, every feedback/* status colour, and action/filled/* for
+ * every intent — including action/filled/disabled. Those are shared across
+ * every credit line, on purpose: accessibility, legibility and status meaning
+ * are not a partner's to retheme.
  *
- * action/selected USED to be in this list, on the reasoning that selection is
- * a state rather than a surface and so not a brand moment. It is derived now
- * because that reasoning produced a measurable bug once the container wash
- * landed: a neutral grey wash on hue-washed surfaces reads as absence of
- * colour, i.e. as disabled — and in dark mode the static token sat 1.005:1
- * from action/filled/disabled (#494844 vs #494950), a pairing nothing in
- * tokens/audit.json had ever measured because neither token is on top of the
- * other. checkDerivation now measures it; findSelectedL is what satisfies it.
+ * action/selected is derived because a neutral grey selection reads as
+ * disabled: in dark mode the static token sat 1.005:1 from
+ * action/filled/disabled. checkDerivation measures that pair for every seed.
  */
 
 // ------------------------------------------------------------------ colour math
@@ -181,22 +171,41 @@ const GRAPHIC_MIN = 3.0; // hover/pressed fills, focus ring as a boundary
 const SEP_MIN = 1.10;    // container/page/raised/sunken vs. their neighbour — house floor
 const ACCENT_CHROMA_CAP = 0.14;    // "muted" — regardless of how saturated the seed is
 const CONTAINER_CHROMA_CAP = 0.05; // visibly tinted; a card, not a fill
-const SURFACE_TINT_CHROMA_CAP = 0.02; // barely-there wash across page/raised/sunken
+// The surface tint (2026-12-20). Every container takes the credit line's hue,
+// faintly: a neutral grey ladder read as disabled, and the 0.02 wash that came
+// before it read as a coloured page. 0.010 is the strength of a warm paper
+// stock. Each tier takes a SHARE of it, because the same chroma looks stronger
+// on a darker step: the page takes about half, the two deepest steps half as
+// much again. A seed with less chroma than the tint (a white, black or grey
+// brand) contributes only what it has, so it derives neutral surfaces rather
+// than a tint in whatever hue its rounding error points at.
+const SURFACE_TINT_CHROMA_CAP = 0.010;
+const SURFACE_TINT_SHARE = {
+  'container/background': 0.56, 'container/surface': 0.8,
+  'container/surface-1': 1, 'container/surface-2': 1.45, 'container/subsurface': 1.45,
+};
 // Material 3's state-layer opacities: a fixed-alpha scrim over the base
 // colour, not a second derived tone. Light mode scrims toward black (darker
 // states), dark mode toward white — the same direction the static intents
 // already use, just composited instead of independently searched.
 const STATE_LAYER = { hover: 0.08, pressed: 0.12 };
+// Selection is TONAL (2026-12-17): brand/accent composited over
+// container/surface at this alpha, the same overlay() the state layers use.
+// Not a searched tone, so it cannot drift from the accent it sits beside.
+// Web's hover wash is the same mix at 0.08, written as color-mix() in
+// quickfi.css; hover exists on web only, so no engine field carries it.
+const SELECTED_TINT = 0.12;
 // The page wash: two radial glows of the credit line's hue, one anchored at
 // the top-left corner and one at the bottom-right, each fading out through a
-// haze ring. DARK MODE ONLY — see deriveWash for why light cannot carry it. The
+// haze ring. FLAT SINCE 2026-12-17 — the engine emits the page for both bands in
+// both modes (see deriveBrandTokens), so these glows paint nothing. The
 // geometry is a contract, not a per-platform choice, the same way BRAND_SWAP_MS
 // is: one glow radius, one haze position, one fade-out edge, everywhere.
 // Replaced the 150deg linear band on 2026-09-25 — the band read as a stripe
 // across the page; two glows that meet in the middle read as light.
 const WASH = {
   chromaCap: 0.045,   // a hue deepening over the page's own 0.02 surface tint
-  hazeAlpha: 0.60,    // black, composited over the page — see deriveWash
+  hazeAlpha: 0.60,    // unused while the wash is flat
   glow: {
     radiusPct: 120,   // each glow's radius as % of the page's own size — past centre, so the two overlap
     hazePct: 75,      // where the haze ring sits, as % of the glow radius
@@ -233,6 +242,58 @@ function findAccentL(C, H, page, raised, mode) {
   return 0.96;
 }
 
+// ------------------------------------------------------------------ status separation
+// The accent is a mid-tone at a contrast-pinned lightness, and so is every
+// status colour, so any seed whose hue sits near a status hue derives an accent
+// that is nearly that status colour: QuickFi's dark accent measured 0.020 OKLab
+// from feedback/success, a red credit line's 0.038 from feedback/error — a
+// focus ring that reads as an error ring. WCAG contrast cannot see this (the
+// two are never on top of each other, only confused WITH each other — the same
+// blind spot action/selected vs action/filled/disabled had), so it is measured
+// as a plain OKLab distance instead. For scale: feedback/error to
+// feedback/success is 0.327.
+const STATUS_SEP_MIN = 0.06;
+const STATUS_TOKENS = [
+  'feedback/error', 'feedback/warning', 'feedback/success', 'feedback/info', 'feedback/notify',
+  'feedback/error-text', 'feedback/warning-text', 'feedback/success-text', 'feedback/info-text', 'feedback/notify-text',
+  'action/filled/danger', 'action/filled/notify',
+];
+const STATUS_SEP_MAX_STEPS = 30; // x 0.01 L — as far as the push may travel
+const STATUS_SEP_L_FLOOR = 0.15, STATUS_SEP_L_CEIL = 0.95;
+
+function oklabDistance(hexA, hexB) {
+  const a = rgbToOklab(hexToRgb(hexA));
+  const b = rgbToOklab(hexToRgb(hexB));
+  // sqrt of a plain sum, not Math.hypot: every operation here is exactly
+  // rounded IEEE arithmetic, so the Kotlin port lands on the same double.
+  const dL = a[0] - b[0], da = a[1] - b[1], db = a[2] - b[2];
+  return Math.sqrt(dL * dL + da * da + db * db);
+}
+
+/** Distance from `hex` to the nearest status colour of this mode. */
+function statusDistance(hex, modeColor) {
+  return Math.min(...STATUS_TOKENS.map(name => oklabDistance(hex, modeColor[name])));
+}
+
+/** Push the accent's lightness further from the page than contrast alone
+ * requires — darker in light, lighter in dark — until it is STATUS_SEP_MIN from
+ * every status colour. Hue and chroma are the credit line's and do not move:
+ * rotating the hue was prototyped and turned QuickFi's green teal and a red
+ * line orange. Lightness only ever moves AWAY from the page, so every contrast
+ * obligation findAccentL satisfied is kept or improved, and the label polarity
+ * cannot flip. Returns the first lightness that clears the floor, or the best
+ * one inside the travel limit if none does. */
+function separateAccentL(L0, C, H, modeColor, mode) {
+  let bestL = L0, bestD = statusDistance(oklchToHexInGamut(L0, C, H), modeColor);
+  for (let k = 1; k <= STATUS_SEP_MAX_STEPS && bestD < STATUS_SEP_MIN; k++) {
+    const L = mode === 'light' ? L0 - k * 0.01 : L0 + k * 0.01;
+    if (L < STATUS_SEP_L_FLOOR || L > STATUS_SEP_L_CEIL) break;
+    const d = statusDistance(oklchToHexInGamut(L, C, H), modeColor);
+    if (d > bestD) { bestL = L; bestD = d; }
+  }
+  return bestL;
+}
+
 /** Composite `overlayHex` over `baseHex` at `alpha`, in sRGB — the same space
  * a browser blends a translucent `rgba()` scrim in, which is what this is
  * standing in for: a state layer, not a second derived tone. */
@@ -241,92 +302,26 @@ function overlay(baseHex, overlayHex, alpha) {
   return rgbToHex(base.map((b, i) => b * (1 - alpha) + top[i] * alpha));
 }
 
-/**
- * The page wash, as two OPAQUE hexes so no alpha ever crosses this boundary:
- *
- *   wash — the corner tone. The seed's HUE at the page's OWN lightness, chroma
- *     stepped to WASH.chromaCap. Never the seed itself: a primitive bound into
- *     a surface is what this system exists to prevent, and at chroma 0.14-0.24
- *     a raw seed reads as a colour field rather than a wash. Holding the page's
- *     lightness is what keeps it legible — a corner that varies lightness eats
- *     text/tertiary, which has 0.07 of headroom on the light page.
- *   haze — the mid-band, black at WASH.hazeAlpha composited over the page.
- *     Pre-composited rather than passed as an alpha stop so that every platform
- *     paints four opaque stops and nothing has to agree about blend modes.
- *
- * LIGHT MODE RETURNS THE PAGE FOR BOTH, so the gradient every platform paints
- * is flat in light with no conditional anywhere: all its stops resolve to
- * container/background. That is arithmetic, not preference. container/surface
- * is pure #FFFFFF, the lightness ceiling, so the light page sits at L 0.959 and
- * sRGB has almost no chroma left that close to white — the most a light corner
- * can reach is the chroma the page already has (0.020 for blue and red hues,
- * i.e. the same hex). Only green keeps gamut room up there, and washing light
- * for whichever partners' hues happen to allow it would make the brand
- * treatment depend on hue.
- */
-function deriveWash(seedC, H, pageHex, mode) {
-  if (mode !== 'dark') return { wash: pageHex, haze: pageHex };
-  const [L] = hexToOklch(pageHex);
-  return {
-    wash: oklchToHexInGamut(L, Math.min(seedC, WASH.chromaCap), H),
-    haze: overlay(pageHex, '#000000', WASH.hazeAlpha),
-  };
-}
-
 /** Tint a static surface hex toward the credit line's hue, at a fixed
  * lightness (never move the tonal ladder, only add a wash of colour). Near-
  * white surfaces (light-mode container/surface is pure #FFFFFF) are
  * self-limiting here: chroma is out of gamut at L=1 regardless of the cap,
  * so oklchToHexInGamut clamps it back toward white on its own — cards stay
  * close to neutral while background and subsurface pick up a visible wash. */
-function tintSurface(hex, H) {
+function tintSurface(hex, H, chroma) {
   const [L] = hexToOklch(hex);
-  return oklchToHexInGamut(L, SURFACE_TINT_CHROMA_CAP, H);
+  return oklchToHexInGamut(L, chroma, H);
 }
 
-/** The selection wash's lightness. action/selected's OWN static lightness is
- * tried first — the tonal ladder never moves for free — and kept if the hue-
- * tinted result still satisfies every obligation the token carries:
- *
- *   - text/primary on it at TEXT_MIN (tokens/audit.json's "text/primary on
- *     selected"),
- *   - SEP_MIN against tinted container/surface AND container/surface-1, the
- *     two layers a selected chip or tab actually sits on,
- *   - SEP_MIN against action/filled/disabled, which is NOT brand-derived and
- *     does not move. This is the obligation that did not exist before this
- *     tier: nothing audited the two against each other, because neither is
- *     ever rendered on top of the other — they are only ever confused with
- *     each other, which is not a contrast pairing any table was looking for.
- *
- * Otherwise it takes the smallest step away from that lightness that does,
- * preferring the direction the surface ladder already uses per mode (darker
- * in light, lighter in dark).
- */
-function findSelectedL(C, H, staticHex, surface, surface1, textPrimary, disabled, mode) {
-  const baseL = hexToOklch(staticHex)[0];
-  const preferredDir = mode === 'light' ? -1 : 1;
-  const holds = hex => contrast(hex, textPrimary) >= TEXT_MIN
-    && contrast(hex, surface) >= SEP_MIN
-    && contrast(hex, surface1) >= SEP_MIN
-    && contrast(hex, disabled) >= SEP_MIN;
-  for (let delta = 0; delta <= 0.5; delta += 0.02) {
-    const dirs = delta === 0 ? [1] : [preferredDir, -preferredDir];
-    for (const dir of dirs) {
-      const L = clampL(baseL + dir * delta);
-      if (holds(oklchToHexInGamut(L, C, H))) return L;
-    }
-  }
-  return clampL(baseL + preferredDir * 0.5);
-}
-
-/** The selected-TEXT wash's lightness. Same search as findSelectedL against a
- * different set of layers, not a reuse of its answer: a selected chip sits on
- * container/surface or surface-1, selected text sits in the container/
- * subsurface well of an input. The obligations are therefore
+/** The selected-TEXT wash's lightness. Its static lightness is tried first and
+ * kept if the hue-tinted result holds; otherwise the smallest step away that
+ * does, preferring the direction the surface ladder uses per mode. Selected
+ * text sits in the container/subsurface well of an input, so the obligations
+ * are
  *
  *   - text/primary on it at TEXT_MIN (the pairing Material never audits, and
  *     the reason an unbound selection wash is a risk on a recessed field),
- *   - SEP_MIN against tinted container/subsurface, the well it sits in,
+ *   - SEP_MIN against container/subsurface, the well it sits in (static),
  *   - SEP_MIN against tinted container/surface, since an input can sit
  *     directly on a card with no well of its own.
  *
@@ -367,6 +362,70 @@ function findBrandBackgroundL(C, H, surfaceHex, mode) {
   return clampL(surfaceL + preferredDir * 0.5);
 }
 
+// THE PRIMARY BUTTON IS THE PARTNER'S REAL COLOUR (2026-12-20). Not the accent:
+// the accent is muted and pushed off the status colours, so a red line's accent
+// is not its red. The seed itself is the fill wherever a label can be read on
+// it, and it is changed only as far as a label needs.
+const PRIMARY_HUE_MIN = 0.02;  // below this chroma a brand has no hue to show
+const PRIMARY_INK_MIN = 7;     // a dark label on a brand colour has to be unmistakable
+const PRIMARY_DARK_KEEP = 2;   // dark: a white-label fill is kept if it stands off the card by this
+const PRIMARY_DARK_OFF = 3;    // dark: otherwise the fill is lightened until it stands off by this
+
+/** Darken a fill, 2% black at a time, until a white label reads on it. */
+function darkenForWhite(hex) {
+  for (let i = 0; i < 60 && contrast(WHITE, hex) < TEXT_MIN; i++) hex = overlay(hex, '#000000', 0.02);
+  return hex;
+}
+
+/**
+ * Resolve the primary button for one mode: fill, hover, pressed and label.
+ *   - no hue (white, black, grey brand): the static charcoal, action/filled/neutral.
+ *   - light: the seed with a white label if white passes; the seed with a dark
+ *     label if dark clears 7:1 (a yellow); otherwise the seed darkened until
+ *     white passes.
+ *   - dark: a fill that takes a white label keeps it while it stands off the
+ *     page and card by 2:1; otherwise the seed is lightened until it stands
+ *     off by 3:1 and takes whichever label reads.
+ *   - QuickFi, the one line with a look of its own to keep (Manu, 2026-12-19):
+ *     its dark green accent under white in light, its brand green under a dark
+ *     label in dark. Recognised by the seed equalling the brand/green primitive.
+ */
+function resolvePrimary(seedHex, seedC, mode, color, accentHex, onAccent, background, surface) {
+  const st = color[mode], ink = color.light['text/primary'], dark = mode === 'dark';
+  if (seedC < PRIMARY_HUE_MIN) return {
+    fill: st['action/filled/neutral'], hover: st['action/filled/neutral-hover'],
+    pressed: st['action/filled/neutral-pressed'], label: st['text/on-action'],
+  };
+  const seed = rgbToHex(hexToRgb(seedHex));
+  const own = seed === color.light['brand/green'];
+  const off = hex => Math.min(contrast(hex, background), contrast(hex, surface));
+  let fill = seed, label = WHITE;
+  if (!dark) {
+    if (contrast(WHITE, seed) >= TEXT_MIN) { /* the real colour, white label */ }
+    else if (contrast(ink, seed) >= PRIMARY_INK_MIN) label = ink;
+    else if (own) { fill = accentHex; label = onAccent; }
+    else fill = darkenForWhite(seed);
+  } else if (own) {
+    label = contrast(WHITE, seed) >= TEXT_MIN ? WHITE : ink;
+  } else {
+    const white = contrast(WHITE, seed) >= TEXT_MIN ? seed
+      : contrast(ink, seed) >= PRIMARY_INK_MIN ? null : darkenForWhite(seed);
+    if (white && off(white) >= PRIMARY_DARK_KEEP) fill = white;
+    else {
+      // Between the last tone white reads on and the first tone a dark label
+      // reads on there is a narrow band where neither does; keep lightening
+      // through it.
+      const unread = hex => contrast(WHITE, hex) < TEXT_MIN && contrast(ink, hex) < TEXT_MIN;
+      for (let i = 0; i < 40 && (off(fill) < PRIMARY_DARK_OFF || unread(fill)); i++) fill = overlay(fill, WHITE, 0.04);
+      label = contrast(WHITE, fill) >= TEXT_MIN ? WHITE : ink;
+    }
+  }
+  // A state step must not cost the label its contrast: under a white label the
+  // fill darkens, under a dark label in dark mode it lightens.
+  const scrim = !dark || label === WHITE ? '#000000' : WHITE;
+  return { fill, hover: overlay(fill, scrim, STATE_LAYER.hover), pressed: overlay(fill, scrim, STATE_LAYER.pressed), label };
+}
+
 /**
  * Derive the full brand-derived token set for one seed, in both modes.
  * @param {string} seedHex — the credit line's brand colour, e.g. from
@@ -380,42 +439,42 @@ function deriveBrandTokens(seedHex, color) {
   const out = { light: {}, dark: {} };
 
   ['light', 'dark'].forEach(mode => {
-    // Tint every structural container surface first — accent and the tonal
-    // card are then derived against the surfaces the app will actually
-    // render, not the untinted static ones, so the whole palette is checked
-    // as it will really appear together.
-    const background = tintSurface(color[mode]['container/background'], H);
-    // Dark container/surface stays STATIC. Feedback on the branded dark theme
-    // was that everything carrying the hue read as overwhelming; the card is
-    // the one surface that can drop out without breaking a floor (measured
-    // 1.12-1.18:1 over every derived dark page, 1.12-1.14 over surface-1).
-    // Light surface still goes through tintSurface, where pure white
-    // self-limits it to near-neutral anyway. 2026-09-24.
-    const surface = mode === 'dark'
-      ? color.dark['container/surface']
-      : tintSurface(color[mode]['container/surface'], H);
-    const surface1 = tintSurface(color[mode]['container/surface-1'], H);
-    const surface2 = tintSurface(color[mode]['container/surface-2'], H);
-    const subsurface = tintSurface(color[mode]['container/subsurface'], H);
+    // EVERY SURFACE CARRIES THE HUE, FAINTLY (2026-12-20). This reversed "the
+    // brand reaches less" (2026-12-17), which held the page and the disabled
+    // fill at a neutral grey: beside a tinted card ladder the neutral steps
+    // read as disabled, and a ladder of pure greys read that way on its own.
+    // Each tier keeps its static LIGHTNESS and takes its share of the tint, so
+    // the tonal ladder does not move. Links stay static.
+    const tint = name => tintSurface(color[mode][name], H,
+      Math.min(SURFACE_TINT_CHROMA_CAP * SURFACE_TINT_SHARE[name], seedC));
+    const background = tint('container/background');
+    // Light container/surface is pure white, this system's lightness ceiling,
+    // and white cannot carry chroma: it stays the static value rather than
+    // landing one step off white. Dark surface is tinted like the rest, so the
+    // dark theme is ONE hue (it was static from 2026-09-24, which left the page
+    // neutral, the card cool blue and the panel warm brown).
+    const surface = mode === 'light'
+      ? color.light['container/surface']
+      : tint('container/surface');
+    const surface1 = tint('container/surface-1');
+    const surface2 = tint('container/surface-2');
+    const subsurface = tint('container/subsurface');
     const scrim = mode === 'light' ? '#000000' : '#FFFFFF'; // state-layer colour
 
     const accentC = Math.min(seedC, ACCENT_CHROMA_CAP);
-    const accentL = findAccentL(accentC, H, background, surface, mode);
+    const accentL = separateAccentL(
+      findAccentL(accentC, H, background, surface, mode), accentC, H, color[mode], mode,
+    );
     const accentHex = oklchToHexInGamut(accentL, accentC, H);
     const hoverHex = overlay(accentHex, scrim, STATE_LAYER.hover);
     const pressedHex = overlay(accentHex, scrim, STATE_LAYER.pressed);
 
     const textPrimary = color[mode]['text/primary'];
 
-    // Selection carries the credit line's hue at the tonal-card chroma cap,
-    // not the ambient surface cap — it has to read as a deliberate selection
-    // ON those washed surfaces, not as one more of them.
-    const selectedC = Math.min(seedC, CONTAINER_CHROMA_CAP);
-    const selectedL = findSelectedL(
-      selectedC, H, color[mode]['action/selected'],
-      surface, surface1, textPrimary, color[mode]['action/filled/disabled'], mode,
-    );
-    const selectedHex = oklchToHexInGamut(selectedL, selectedC, H);
+    // Selection is the accent at SELECTED_TINT over the card. Always paired
+    // with a brand/accent border (1px on a row, chip or tab), which
+    // is what carries the boundary; the fill only has to read as a tint.
+    const selectedHex = overlay(surface, accentHex, SELECTED_TINT);
 
     const selBgC = Math.min(seedC, CONTAINER_CHROMA_CAP);
     const selBgL = findSelectionBgL(
@@ -424,14 +483,18 @@ function deriveBrandTokens(seedHex, color) {
     );
     const selBgHex = oklchToHexInGamut(selBgL, selBgC, H);
 
-    const wash = deriveWash(seedC, H, background, mode);
-
     const bgCardC = Math.min(seedC, CONTAINER_CHROMA_CAP);
     const bgCardL = findBrandBackgroundL(bgCardC, H, surface, mode);
     const bgCardHex = oklchToHexInGamut(bgCardL, bgCardC, H);
     const onBgCard = contrast(bgCardHex, textPrimary) >= TEXT_MIN ? textPrimary : bestLabel(bgCardHex);
 
+    const primary = resolvePrimary(seedHex, seedC, mode, color, accentHex, bestLabel(accentHex), background, surface);
+
     out[mode] = {
+      'action/filled/primary': primary.fill,
+      'action/filled/primary-hover': primary.hover,
+      'action/filled/primary-pressed': primary.pressed,
+      'text/on-primary': primary.label,
       'container/background': background,
       'container/surface': surface,
       'container/surface-1': surface1,
@@ -444,18 +507,19 @@ function deriveBrandTokens(seedHex, color) {
       'text/on-brand': bestLabel(accentHex),
       'brand/background': bgCardHex,
       'text/on-brand-background': onBgCard,
-      // Overrides of the static fallback — same identifiers, brand tone.
-      'text/link': accentHex,
+      // Static: a link is the standard blue under every credit line.
+      'text/link': color[mode]['text/link'],
+      // Overrides of the static fallback — same identifier, brand tone.
       'border/focus': accentHex,
       // A caret is the focus ring in another shape. Same value by definition,
       // not by coincidence — if one of these ever stops equalling the other,
       // the control is telling the user two different things at once.
       'text/cursor': accentHex,
       'text/selection-bg': selBgHex,
-      // The page wash. Both equal container/background in light, so the
-      // gradient is flat there — see deriveWash.
-      'container/background-wash': wash.wash,
-      'container/background-wash-haze': wash.haze,
+      // The page wash is retired: both bands are the page (now the TINTED page),
+      // in both modes, so the two glows every platform paints come out flat.
+      'container/background-wash': background,
+      'container/background-wash-haze': background,
     };
   });
 
@@ -499,20 +563,24 @@ function checkDerivation(seedHex, tokens, color) {
     // seed actually produced, not just against the untinted pair audit.json sees.
     const borderControl = color[mode]['border/control'];
     check('border/control vs tinted surface', contrast(borderControl, surface), GRAPHIC_MIN);
-    check('border/control vs tinted background', contrast(borderControl, background), GRAPHIC_MIN);
-    // The selection wash keeps every obligation the static token carried, and
-    // one the static tier never measured: distinctness from the disabled fill.
-    // action/filled/disabled is not brand-derived, so this is a derived value
-    // measured against a fixed one — see findSelectedL.
+    check('border/control vs background', contrast(borderControl, background), GRAPHIC_MIN);
+    // The selection tint: separation from the card it is mixed into, from the
+    // disabled fill it could be confused with (action/filled/disabled is not
+    // brand-derived), and text/primary on it. NOT measured against surface-1:
+    // the tint is defined over container/surface, and its brand/accent border
+    // (asserted just below) is what draws a selected control anywhere else.
     const selected = t['action/selected'];
     const disabledFill = color[mode]['action/filled/disabled'];
     check('action/selected vs tinted surface (separation)', contrast(selected, surface), SEP_MIN);
-    check('action/selected vs tinted surface-1 (separation)', contrast(selected, surface1), SEP_MIN);
     check('action/selected vs action/filled/disabled (separation)', contrast(selected, disabledFill), SEP_MIN);
     check('text/primary vs action/selected', contrast(color[mode]['text/primary'], selected), TEXT_MIN);
-    // action/selected is the only derived token whose LIGHTNESS can move (every
-    // other one keeps its static step and changes chroma only), so it is the
-    // only one that can fall through the dark ladder — no dark value may be
+    check('text/secondary vs action/selected', contrast(textSecondary, selected), TEXT_MIN);
+    check('brand/accent border vs action/selected', contrast(t['brand/accent'], selected), GRAPHIC_MIN);
+    if (selected !== overlay(surface, t['brand/accent'], SELECTED_TINT)) {
+      problems.push(`${seedHex} ${mode}: action/selected (${selected}) is not brand/accent at ${SELECTED_TINT} over container/surface`);
+    }
+    // action/selected is a mix, not a static step with new chroma, so it is the
+    // one derived fill that could fall through the dark ladder — no dark value may be
     // darker than container/background dark, or it reads as a hole. That rule
     // lives in scripts/validate.js, which only ever sees static values, so the
     // derived wash has to assert it for itself.
@@ -526,16 +594,16 @@ function checkDerivation(seedHex, tokens, color) {
     // the accent search itself looked. Rated as a graphic — a caret is a thin
     // mark, not something anyone reads.
     const cursor = t['text/cursor'];
-    check('text/cursor vs tinted subsurface', contrast(cursor, subsurface), GRAPHIC_MIN);
+    check('text/cursor vs subsurface', contrast(cursor, subsurface), GRAPHIC_MIN);
     check('text/cursor vs tinted surface', contrast(cursor, surface), GRAPHIC_MIN);
-    check('text/cursor vs tinted background', contrast(cursor, background), GRAPHIC_MIN);
+    check('text/cursor vs background', contrast(cursor, background), GRAPHIC_MIN);
     if (cursor !== t['border/focus']) {
       problems.push(`${seedHex} ${mode}: text/cursor (${cursor}) and border/focus (${t['border/focus']}) have diverged — a caret and a focus ring are one signal and must resolve to one value`);
     }
     // The selected-text wash carries the pairing Material never audits.
     const selBg = t['text/selection-bg'];
     check('text/primary vs text/selection-bg', contrast(textPrimary, selBg), TEXT_MIN);
-    check('text/selection-bg vs tinted subsurface (separation)', contrast(selBg, subsurface), SEP_MIN);
+    check('text/selection-bg vs subsurface (separation)', contrast(selBg, subsurface), SEP_MIN);
     check('text/selection-bg vs tinted surface (separation)', contrast(selBg, surface), SEP_MIN);
     // Same reasoning as action/selected above: this token's lightness can move,
     // so the dark ladder has to be asserted here rather than in validate.js.
@@ -547,7 +615,7 @@ function checkDerivation(seedHex, tokens, color) {
     // here too, not just on background/surface.
     [['text/primary', textPrimary], ['text/secondary', textSecondary], ['text/tertiary', textTertiary]]
       .forEach(([name, hex]) => {
-        check(`${name} vs tinted background`, contrast(hex, background), TEXT_MIN);
+        check(`${name} vs background`, contrast(hex, background), TEXT_MIN);
         check(`${name} vs tinted surface`, contrast(hex, surface), TEXT_MIN);
       });
     [['text/primary', textPrimary], ['text/secondary', textSecondary]]
@@ -555,8 +623,10 @@ function checkDerivation(seedHex, tokens, color) {
         check(`${name} vs tinted surface-1`, contrast(hex, surface1), TEXT_MIN);
         check(`${name} vs tinted surface-2`, contrast(hex, surface2), TEXT_MIN);
       });
-    check('text/link (accent) vs tinted background', contrast(t['text/link'], background), TEXT_MIN);
-    check('text/link (accent) vs tinted surface', contrast(t['text/link'], surface), TEXT_MIN);
+    check('text/link vs background', contrast(t['text/link'], background), TEXT_MIN);
+    check('text/link vs tinted surface', contrast(t['text/link'], surface), TEXT_MIN);
+    // A link inside a selected row keeps its blue (permitted 2026-12-18).
+    check('text/link vs action/selected', contrast(t['text/link'], selected), TEXT_MIN);
     check('text/on-brand vs brand/accent', contrast(t['text/on-brand'], t['brand/accent']), TEXT_MIN);
     check('brand/accent-hover vs tinted surface', contrast(t['brand/accent-hover'], surface), GRAPHIC_MIN);
     check('brand/accent-pressed vs tinted surface', contrast(t['brand/accent-pressed'], surface), GRAPHIC_MIN);
@@ -574,6 +644,11 @@ function checkDerivation(seedHex, tokens, color) {
     check('text/on-brand vs brand/accent-pressed', contrast(t['text/on-brand'], t['brand/accent-pressed']), TEXT_MIN);
     check('brand/background vs tinted surface (separation)', contrast(t['brand/background'], surface), SEP_MIN);
     check('text/on-brand-background vs brand/background', contrast(t['text/on-brand-background'], t['brand/background']), TEXT_MIN);
+    // The primary button: its label reads in all three states, and in dark the
+    // fill stands off both the page and the card it sits on.
+    ['', '-hover', '-pressed'].forEach(state =>
+      check(`text/on-primary vs action/filled/primary${state}`, contrast(t['text/on-primary'], t['action/filled/primary' + state]), TEXT_MIN));
+    if (mode === 'dark') check('action/filled/primary vs page and card', Math.min(contrast(t['action/filled/primary'], background), contrast(t['action/filled/primary'], surface)), PRIMARY_DARK_KEEP);
     // Label polarity must not flip between the static fallback and the derived
     // value. This is what makes the cross-fade in tokens/brand-engine.md's app
     // integration contract safe to run on ALL fourteen fields at once: both
@@ -591,35 +666,30 @@ function checkDerivation(seedHex, tokens, color) {
         problems.push(`${seedHex} ${mode}: ${name} flips polarity across the swap (${staticHex} static -> ${t[name]} derived) — a cross-fade would pass through mid-grey`);
       }
     });
-    // The page wash. Both bands are the PAGE ITSELF in a darker or hue-shifted
-    // region, so every obligation the page carries applies to them: text has to
-    // read on them, and a card has to separate from them. Checked across both
-    // bands rather than the mean, because a card can sit anywhere along the
-    // gradient.
-    //
-    // The dark-ladder rule is deliberately NOT applied to the haze. It is
-    // black composited over the page, so it IS darker than
-    // container/background — which for any other token would mean "reads as a
-    // hole". A hole is a thing that looks recessed FROM the page; the haze is
-    // part of the page, and it moves every obligation in the safe direction
-    // (light text gains contrast, cards gain separation). Asserting the ladder
-    // here would forbid the feature for no accessibility gain.
-    ['container/background-wash', 'container/background-wash-haze'].forEach(band => {
-      const hex = t[band];
-      const name = band.replace('container/background-', '');
-      if (mode !== 'dark') {
-        if (hex !== background) {
-          problems.push(`${seedHex} light: ${band} (${hex}) is not container/background (${background}) — the light wash must be flat, since sRGB has no chroma left at the light page's lightness`);
-        }
-        return;
-      }
-      [['text/primary', textPrimary], ['text/secondary', textSecondary], ['text/tertiary', textTertiary]]
-        .forEach(([role, ink]) => check(`${role} vs ${name}`, contrast(ink, hex), TEXT_MIN));
-      check(`surface vs ${name} (separation)`, contrast(surface, hex), SEP_MIN);
-      check(`surface-1 vs ${name} (separation)`, contrast(surface1, hex), SEP_MIN);
-      check(`surface-2 vs ${name} (separation)`, contrast(surface2, hex), SEP_MIN);
+    // The wash is flat: both bands equal the page this seed derived. And a link
+    // is the standard blue under every credit line.
+    ['container/background-wash', 'container/background-wash-haze'].forEach(name => {
+      if (t[name] !== background) problems.push(`${seedHex} ${mode}: ${name} (${t[name]}) must equal the derived container/background (${background})`);
     });
-    if (t['text/link'] === textPrimary) problems.push(`${seedHex} ${mode}: accent collapsed onto text/primary — seed may be too close to neutral`);
+    if (t['text/link'] !== color[mode]['text/link']) problems.push(`${seedHex} ${mode}: text/link (${t['text/link']}) must stay the static value under a credit line`);
+    if (mode === 'light' && surface !== color.light['container/surface']) problems.push(`${seedHex} light: container/surface (${surface}) must stay the static white`);
+    // Every surface is derived now, so the dark ladder (no dark value darker
+    // than the page, or it reads as a hole) has to be asserted here: validate.js
+    // only ever sees static values.
+    if (mode === 'dark') [['container/surface', surface], ['container/surface-1', surface1], ['container/surface-2', surface2], ['container/subsurface', subsurface]]
+      .forEach(([name, hex]) => {
+        if (relLuminance(hex) < relLuminance(background)) problems.push(`${seedHex} dark: ${name} (${hex}) is darker than container/background (${background})`);
+      });
+    // A disabled field is container/subsurface under border/default, on a card
+    // or on the page; the fill has to read as a fill on both.
+    check('subsurface vs background (separation)', contrast(subsurface, background), SEP_MIN);
+    // The accent must not be mistakable for a status colour — see
+    // separateAccentL. A distance, not a contrast ratio.
+    const statusGap = statusDistance(t['brand/accent'], color[mode]);
+    if (statusGap < STATUS_SEP_MIN) {
+      problems.push(`${seedHex} ${mode}: brand/accent (${t['brand/accent']}) is ${statusGap.toFixed(3)} OKLab from a status colour, needs ${STATUS_SEP_MIN}`);
+    }
+    if (t['brand/accent'] === textPrimary) problems.push(`${seedHex} ${mode}: accent collapsed onto text/primary — seed may be too close to neutral`);
   });
   return problems;
 }
@@ -633,8 +703,8 @@ function checkDerivation(seedHex, tokens, color) {
 const INSPECTOR_CONSTANTS = () => ({
   TEXT_MIN, GRAPHIC_MIN, SEP_MIN,
   ACCENT_CHROMA_CAP, CONTAINER_CHROMA_CAP,
-  SURFACE_TINT_CHROMA_CAP, STATE_LAYER,
-  WASH,
+  SURFACE_TINT_CHROMA_CAP, SURFACE_TINT_SHARE, STATE_LAYER,
+  WASH, STATUS_SEP_MIN,
 });
 
 // Guarded: this file is also inlined into an ES module, where `module` does
@@ -643,7 +713,7 @@ if (typeof module !== "undefined") module.exports = {
   deriveBrandTokens, checkDerivation, contrast, hexToOklch, oklchToHexInGamut,
   INSPECTOR_CONSTANTS,
   TEXT_MIN, GRAPHIC_MIN, SEP_MIN, ACCENT_CHROMA_CAP, CONTAINER_CHROMA_CAP,
-  SURFACE_TINT_CHROMA_CAP, STATE_LAYER, WASH,
+  SURFACE_TINT_CHROMA_CAP, SURFACE_TINT_SHARE, STATE_LAYER, WASH,
 };
 
 // ------------------------------------------------------------------ static tier
@@ -658,29 +728,32 @@ const STATIC = {
     "green/400": "#5ACA63",
     "green/500": "#25AB3A",
     "green/700": "#00890B",
-    "container/background": "#F1F1F4",
+    "container/background": "#EFF2EF",
     "container/surface": "#FFFFFF",
-    "container/surface-1": "#E3E3E8",
-    "container/surface-2": "#D6D6DB",
-    "container/subsurface": "#D8D8DB",
-    "container/background-wash": "#F1F1F4",
-    "container/background-wash-haze": "#F1F1F4",
+    "container/surface-1": "#DFE5DF",
+    "container/surface-2": "#D1D9D1",
+    "container/subsurface": "#D3DBD3",
+    "container/background-wash": "#EFF2EF",
+    "container/background-wash-haze": "#EFF2EF",
     "text/primary": "#0B0A0F",
     "text/secondary": "#3B3B3B",
     "text/tertiary": "#6D6D72",
     "text/disabled": "#A7A7AD",
     "text/on-action": "#FFFFFF",
+    "text/on-primary": "#FFFFFF",
     "text/on-action-disabled": "#606067",
     "text/on-badge": "#FFFFFF",
-    "text/on-action-success": "#FFFFFF",
     "text/on-brand": "#FFFFFF",
     "text/on-brand-background": "#0B0A0F",
     "text/link": "#0867B1",
-    "text/cursor": "#0B0A0F",
-    "text/selection-bg": "#C9C9CE",
+    "text/cursor": "#11641E",
+    "text/selection-bg": "#B6D3B6",
     "border/default": "#D4D4D4",
     "border/control": "#858589",
-    "border/focus": "#0B0A0F",
+    "border/focus": "#11641E",
+    "action/filled/primary": "#11641E",
+    "action/filled/primary-hover": "#105C1C",
+    "action/filled/primary-pressed": "#0F581A",
     "action/filled/neutral": "#3A3A3C",
     "action/filled/neutral-hover": "#313133",
     "action/filled/neutral-pressed": "#28282A",
@@ -688,25 +761,18 @@ const STATIC = {
     "action/filled/notify-hover": "#7F31B4",
     "action/filled/notify-pressed": "#7229A5",
     "action/filled/danger": "#C8102E",
-    "action/filled/danger-hover": "#B40E27",
-    "action/filled/danger-pressed": "#A00C22",
-    "action/filled/success": "#2E9F3C",
-    "action/filled/success-hover": "#2A9237",
-    "action/filled/success-pressed": "#288C35",
-    "action/filled/info": "#1778C9",
-    "action/filled/info-hover": "#156EB9",
-    "action/filled/info-pressed": "#146AB1",
     "action/filled/disabled": "#DDDDE7",
     "action/outline": "#3B3B3B",
     "action/outline-disabled": "#A7A7AD",
-    "action/selected": "#C9C9CE",
-    "brand/accent": "#3A3A3C",
-    "brand/accent-hover": "#313133",
-    "brand/accent-pressed": "#28282A",
-    "brand/background": "#C9C9CE",
+    "action/selected": "#E2ECE4",
+    "brand/accent": "#11641E",
+    "brand/accent-hover": "#105C1C",
+    "brand/accent-pressed": "#0F581A",
+    "brand/background": "#DEFBDE",
     "feedback/error": "#F55155",
     "feedback/error-text": "#C1152B",
     "feedback/error-bg": "#FFE7E4",
+    "feedback/error-bg-pressed": "#FAD6D5",
     "feedback/warning": "#C77912",
     "feedback/warning-text": "#9B5100",
     "feedback/warning-bg": "#FFEEDD",
@@ -731,55 +797,51 @@ const STATIC = {
     "green/400": "#5ACA63",
     "green/500": "#25AB3A",
     "green/700": "#37A643",
-    "container/background": "#242424",
-    "container/surface": "#2C3036",
-    "container/surface-1": "#393834",
-    "container/surface-2": "#41403C",
-    "container/subsurface": "#3C3C44",
-    "container/background-wash": "#242424",
-    "container/background-wash-haze": "#242424",
+    "container/background": "#222522",
+    "container/surface": "#2D312D",
+    "container/surface-1": "#353935",
+    "container/surface-2": "#3B423B",
+    "container/subsurface": "#383F38",
+    "container/background-wash": "#222522",
+    "container/background-wash-haze": "#222522",
     "text/primary": "#F3F3F6",
     "text/secondary": "#E6E6E6",
     "text/tertiary": "#9999A0",
     "text/disabled": "#68686F",
     "text/on-action": "#090C08",
+    "text/on-primary": "#0B0A0F",
     "text/on-action-disabled": "#BABAC1",
     "text/on-badge": "#090C08",
-    "text/on-action-success": "#0B0A0F",
-    "text/on-brand": "#090C08",
+    "text/on-brand": "#0B0A0F",
     "text/on-brand-background": "#F3F3F6",
     "text/link": "#87C2FE",
-    "text/cursor": "#F3F3F6",
-    "text/selection-bg": "#494844",
+    "text/cursor": "#8ADF8D",
+    "text/selection-bg": "#374F37",
     "border/default": "#54545D",
     "border/control": "#7D7D83",
-    "border/focus": "#F3F3F6",
+    "border/focus": "#8ADF8D",
+    "action/filled/primary": "#25AB3A",
+    "action/filled/primary-hover": "#36B24A",
+    "action/filled/primary-pressed": "#3FB552",
     "action/filled/neutral": "#EDEDED",
-    "action/filled/neutral-hover": "#F2F2F2",
-    "action/filled/neutral-pressed": "#F7F7F7",
+    "action/filled/neutral-hover": "#DEDEDE",
+    "action/filled/neutral-pressed": "#D0D0D0",
     "action/filled/notify": "#A96CD3",
     "action/filled/notify-hover": "#B27AD8",
     "action/filled/notify-pressed": "#BB88DE",
     "action/filled/danger": "#FF8983",
-    "action/filled/danger-hover": "#FF938E",
-    "action/filled/danger-pressed": "#FF9E99",
-    "action/filled/success": "#56B25C",
-    "action/filled/success-hover": "#64B869",
-    "action/filled/success-pressed": "#6ABB70",
-    "action/filled/info": "#66A3E2",
-    "action/filled/info-hover": "#72AAE4",
-    "action/filled/info-pressed": "#78AEE5",
     "action/filled/disabled": "#494950",
     "action/outline": "#E6E6E6",
     "action/outline-disabled": "#68686F",
-    "action/selected": "#494844",
-    "brand/accent": "#EDEDED",
-    "brand/accent-hover": "#F2F2F2",
-    "brand/accent-pressed": "#F7F7F7",
-    "brand/background": "#494844",
+    "action/selected": "#384639",
+    "brand/accent": "#8ADF8D",
+    "brand/accent-hover": "#93E296",
+    "brand/accent-pressed": "#98E39B",
+    "brand/background": "#243C25",
     "feedback/error": "#F97774",
     "feedback/error-text": "#FFA19D",
     "feedback/error-bg": "#562D2C",
+    "feedback/error-bg-pressed": "#643635",
     "feedback/warning": "#D19251",
     "feedback/warning-text": "#EDB073",
     "feedback/warning-bg": "#4A3623",

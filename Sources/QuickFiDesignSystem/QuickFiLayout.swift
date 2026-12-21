@@ -13,6 +13,8 @@ import SwiftUI
 // MARK: - Spacing (4pt base, from the site's --spacing)
 
 public enum QuickFiSpacing {
+    /// A hairline gap: an icon and its badge, a label and its inline mark.
+    public static let xxxs: CGFloat = 2
     public static let xxs: CGFloat = 4
     public static let xs:  CGFloat = 8
     public static let sm:  CGFloat = 12
@@ -29,13 +31,14 @@ public enum QuickFiSpacing {
 // MARK: - Radius (site base --radius is 8pt)
 
 public enum QuickFiRadius {
-    public static let xs: CGFloat = 2
+    /// Marks and hairline-scale detail. Was 2 until 2026-12-15.
+    public static let xs: CGFloat = 4
     public static let sm: CGFloat = 6
-    /// Default. Buttons, inputs, small cards.
+    /// Buttons (fixed), inputs, chips, banners, list rows.
     public static let md: CGFloat = 8
-    /// Cards, tiles.
+    /// The card FLOOR. A selected list row.
     public static let lg: CGFloat = 12
-    /// Modals, large cards.
+    /// A selected chip. Modals, large cards.
     public static let xl: CGFloat = 16
     /// Bottom sheet top corners only.
     public static let sheet: CGFloat = 24
@@ -113,7 +116,7 @@ public enum QuickFiElevation {
     /// light values: black on #242424 has far less to darken than the same
     /// shadow on #F1F1F4.
     func shadows(dark: Bool) -> [(color: Color, radius: CGFloat, y: CGFloat)] {
-        let tint = dark ? Color(hex: 0x000000) : Color(hex: 0x0B0A0F)
+        let tint = QuickFiColor.shadowTint
         switch self {
         case .flat:
             return []

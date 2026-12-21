@@ -14,7 +14,7 @@
 //  names collided with the text emphasis ladder.
 //
 //  Brand green #25AB3A, oklch hue 145. Neutrals anchored on #3A3A3C, hue 286.
-//  Dark background #242424, surface #2C3036 — mid-grey elevated, not near-black.
+//  Dark background #222522, surface #2D312D — mid-grey elevated, not near-black.
 //
 import SwiftUI
 import UIKit
@@ -50,32 +50,32 @@ public enum QuickFiColor {
 
     // MARK: - Container
     /// Every screen background.
-    /// Always tinted so surface layers read by fill.
+    /// Always off-white (or off-black) so surface layers read by fill. Carries a faint tint of the credit line's hue (2026-12-20); the static value is QuickFi's.
     /// Section headers only.
-    public static let background = Color.qf(0xF1F1F4, 0x242424)
+    public static let background = Color.qf(0xEFF2EF, 0x222522)
     /// Where all content lives: cards, sheets, list rows, dialogs, nav bars, tables.
     /// Also the fill of an OUTLINE button.
     /// In light mode this is pure white — the lightness ceiling — which is why surface-1 and surface-2 above it step BACK DOWN rather than up.
-    public static let surface = Color.qf(0xFFFFFF, 0x2C3036)
+    public static let surface = Color.qf(0xFFFFFF, 0x2D312D)
     /// One elevation step above surface — content sitting on top of an already-raised layer: a tab bar or nav bar over a list of raised rows.
     /// Derived to clear a 1.10 separation floor against both surface and background, so it reads as distinct from either even if the intermediate layer isn't present.
     /// text/tertiary is NOT rated on this fill — surface's white leaves it no headroom; it lands around 4.0–4.2:1, just under the 4.5:1 floor. Use text/primary or text/secondary.
-    public static let surface1 = Color.qf(0xE3E3E8, 0x393834)
+    public static let surface1 = Color.qf(0xDFE5DF, 0x353935)
     /// One elevation step above surface-1 — for content that needs to read as more prominent still. Rare; most screens never need it.
     /// Derived the same way as surface-1: clears 1.10 separation against surface-1, surface AND background.
     /// text/tertiary is NOT rated on this fill either — it lands around 3.5–3.7:1 in both modes, below the 4.5:1 text floor. Use text/primary or text/secondary here.
-    public static let surface2 = Color.qf(0xD6D6DB, 0x41403C)
+    public static let surface2 = Color.qf(0xD1D9D1, 0x3B423B)
     /// Recessed wells INSIDE a surface, and the fill of a DISABLED field. An enabled field has no fill — it is drawn by border/control. Structural only — it does not carry a pressed or selected state; that is action/selected's job.
-    /// Carries the same faint per-credit-line tint as every container token (tokens/brand-engine.md).
-    /// Takes textPrimary only — textLink is measurably below the text floor on it, in every registered and synthetic credit line, and is not rated for this fill.
+    /// NOT brand-tinted (2026-12-17): the same grey under every credit line, so a disabled field looks disabled in every partner's app and never like a brand surface.
+    /// Takes textPrimary only. textLink (static blue) measures 4.12:1 on it in light and is not rated for this fill.
     /// DARKER than its parent in light, LIGHTER in dark.
-    public static let subsurface = Color.qf(0xD8D8DB, 0x3C3C44)
-    /// The page wash's corner tone. BRAND-DERIVED and DARK-MODE ONLY — this static value is container/background itself, so an unbranded page is flat, and so is every light page. See tokens/brand-engine.md, 'The page wash'.
+    public static let subsurface = Color.qf(0xD3DBD3, 0x383F38)
+    /// RETIRED AS A WASH (2026-12-17): always container/background, in both modes and under every credit line, so the two glows each platform paints come out flat. Kept so the token set and every platform's brand type keep their shape. See tokens/brand-engine.md, 'The page wash'.
     /// Never set this by hand and never paint a page gradient by hand: two radial glows (top-left and bottom-right, radius 120% of the page so they meet in the middle, haze ring at 75%, faded out at 100%) are the engine's contract, and the derived corner holds the page's OWN lightness so text stays legible on it.
-    public static let backgroundWash = Color.qf(0xF1F1F4, 0x242424)
-    /// The page wash's haze ring — black at 60% pre-composited over the page, so every stop of each glow is OPAQUE and renders identically on CSS, SwiftUI and Compose. BRAND-DERIVED and DARK-MODE ONLY; this static value is container/background itself.
+    public static let backgroundWash = Color.qf(0xEFF2EF, 0x222522)
+    /// RETIRED AS A WASH (2026-12-17): always container/background, same as container/background-wash.
     /// It is deliberately DARKER than container/background once derived, which for any other token would read as a hole. A hole looks recessed FROM the page; this is part of the page, and it moves every obligation the safe way — light text gains contrast, cards gain separation.
-    public static let backgroundWashHaze = Color.qf(0xF1F1F4, 0x242424)
+    public static let backgroundWashHaze = Color.qf(0xEFF2EF, 0x222522)
 
     // MARK: - Text
     /// Titles, body, values.
@@ -97,24 +97,23 @@ public enum QuickFiColor {
     /// The numeral on the count badge. Nothing else.
     /// MODE-SPLIT: white in light, near-black in dark — same logic as textOnAction, kept separate so badges can retheme independently.
     public static let textOnBadge = Color.qf(0xFFFFFF, 0x090C08)
-    /// Label on actionFilledSuccess. Nothing else.
-    /// Mode-split, same as textOnAction: white in light, near-black in dark.
-    /// The one label pairing in this system with no contrast audit behind it. On the light success fill white measures 3.42:1 and near-black 5.77:1, but near-black on a saturated mid-green reads as smudged — WCAG's luminance-only ratio does not model that. The pairing was dropped from the audit by decision; changing actionFilledSuccess will not fail a build here.
-    public static let textOnActionSuccess = Color.qf(0xFFFFFF, 0x0B0A0F)
+    /// Label on actionFilledPrimary in all three states. Nothing else.
+    /// Resolved with the fill at runtime: white where white reads on the credit line's colour, near-black where it does not. Never substitute textOnAction: it is right for some credit lines and unreadable for others.
+    public static let textOnPrimary = Color.qf(0xFFFFFF, 0x0B0A0F)
     /// Tappable text: inline links and the label of a TEXT button.
-    /// Not rated on container/subsurface or actionSelected — measured 2.67-3.46:1 across the registered credit lines once BOTH are brand-derived, and never above 3.59:1 across the 216-seed sweep. Use textPrimary on either.
+    /// Not rated on container/subsurface (4.12:1 light) or container/surface-2 (as low as 4.01:1 light across the 216-seed sweep) — use textPrimary there. On actionSelected and container/surface-1 it clears 4.5:1 with almost nothing spare (4.81:1 and 4.53:1 at worst across the sweep, light), so it is not rated there either: a pressed or selected label takes textPrimary.
     /// The neutral fallback is feedback/info-text's value in both modes — the blue a link reads as when no credit line has resolved, rather than the near-black/near-white it used to inherit from the text ramp.
-    /// BRAND-DERIVED. This value is the neutral fallback — used before a credit line resolves, and by any brand-agnostic surface (marketing, a program-less login screen). Once a credit line is known, the runtime brand engine (tokens/brand-engine.md) overrides this same identifier with that credit line's accent tone; the swap is a cross-fade, not a reload.
+    /// NOT brand-derived since 2026-12-17: a link is this blue under every credit line. A brand-coloured link was one more thing to confuse with the accent, and the accent's own lightness push (it is kept off the status colours) had already left a dark accent only 1.4:1 from body text. The brand engine still returns this identifier, at this value.
     public static let textLink = Color.qf(0x0867B1, 0x87C2FE)
     /// The caret in a text field. Nothing else.
-    /// BRAND-DERIVED, to the same value as border/focus — a caret and a focus ring are one signal on one control, both saying THIS is where typing goes. This value is the neutral fallback shown before a credit line resolves.
+    /// BRAND-DERIVED, to the same value as border/focus — a caret and a focus ring are one signal on one control, both saying THIS is where typing goes. This value is QuickFi's own, shown before a credit line resolves.
     /// Left unbound, Material resolves the caret to its primary slot, which in this system is action/filled/neutral charcoal — a credit line's field would blink in QuickFi's grey.
     /// Rated as a graphic (3:1), not as text: a caret is a thin mark, not something anyone reads. Measured against container/subsurface, container/surface and container/background.
-    public static let textCursor = Color.qf(0x0B0A0F, 0xF3F3F6)
+    public static let textCursor = Color.qf(0x11641E, 0x8ADF8D)
     /// The wash behind selected text INSIDE a field. Nothing else.
-    /// BRAND-DERIVED, and deliberately NOT the same token as action/selected. A selected chip or tab sits on container/surface or surface-1; selected text sits inside a field — on container/background or container/surface now that an enabled field has no fill, and on container/subsurface when the field is disabled. Different backdrop, different separation obligation, so they cannot share one value — the two only share a starting point, because the neutral is the neutral.
+    /// BRAND-DERIVED, and deliberately NOT the same token as action/selected. action/selected is a mix over container/surface, drawn with a border; selected text sits inside a field — on container/background or container/surface now that an enabled field has no fill, and on container/subsurface when the field is disabled — with no border to help it. Different backdrop, different separation obligation, so they cannot share one value.
     /// text/primary must clear 4.5:1 on it. That is the pairing Material never audits, and the reason an unbound selection wash is a risk in a field.
-    public static let textSelectionBg = Color.qf(0xC9C9CE, 0x494844)
+    public static let textSelectionBg = Color.qf(0xB6D3B6, 0x374F37)
 
     // MARK: - Border
     /// Hairlines, dividers, table rules — plus the stroke of a DISABLED field. Never a button outline, enabled or disabled: a disabled one takes action/outline-disabled.
@@ -127,18 +126,29 @@ public enum QuickFiColor {
     public static let borderControl = Color.qf(0x858589, 0x7D7D83)
     /// Focus ring.
     /// 2pt, never thinner.
-    /// BRAND-DERIVED, same override relationship as textLink: this value is the neutral fallback pre-resolution; the runtime brand engine (tokens/brand-engine.md) supplies the credit line's tone once known.
-    public static let borderFocus = Color.qf(0x0B0A0F, 0xF3F3F6)
+    /// BRAND-DERIVED, same override relationship as textLink: this value is QuickFi's own pre-resolution; the runtime brand engine (tokens/brand-engine.md) supplies the credit line's tone once known.
+    public static let borderFocus = Color.qf(0x11641E, 0x8ADF8D)
 
     // MARK: - Action
-    /// FILLED button, NEUTRAL intent — filled weight without a brand claim: Manage, View statement.
+    /// FILLED button, PRIMARY intent — the one main action on a screen: Continue, Sign now, Send.
+    /// The credit line's real colour, resolved at runtime by the brand engine and changed only as far as its label needs. This static value is QuickFi's. Pair with textOnPrimary, never textOnAction.
+    public static let actionFilledPrimary = Color.qf(0x11641E, 0x25AB3A)
+    /// Hover state of the primary button — web only.
+    /// The rest fill under an 8% state layer: darker under a white label, lighter under a near-black label in dark, so a state never costs the label its contrast. Pair with textOnPrimary.
+    public static let actionFilledPrimaryHover = Color.qf(0x105C1C, 0x36B24A)
+    /// Pressed state of the primary button.
+    /// The rest fill under a 12% state layer, same direction as hover.
+    public static let actionFilledPrimaryPressed = Color.qf(0x0F581A, 0x3FB552)
+    /// The charcoal FILLED fill. What the primary button resolves to for a brand with no hue (white, black, grey); not a second button beside the primary.
     /// Charcoal-anchored. Pair with textOnAction.
     public static let actionFilledNeutral = Color.qf(0x3A3A3C, 0xEDEDED)
     /// Hover state of a neutral filled button — web only.
+    /// In dark it steps DARKER than the rest fill, the one intent that does: dark neutral is #EDEDED, so a lighter state has nowhere to go (pure white is only 1.17:1 from it).
     /// Pair with textOnAction.
-    public static let actionFilledNeutralHover = Color.qf(0x313133, 0xF2F2F2)
+    public static let actionFilledNeutralHover = Color.qf(0x313133, 0xDEDEDE)
     /// Pressed state of a neutral filled button.
-    public static let actionFilledNeutralPressed = Color.qf(0x28282A, 0xF7F7F7)
+    /// In dark it steps DARKER than the rest fill, the one intent that does: dark neutral is #EDEDED, so a lighter state has nowhere to go (pure white is only 1.17:1 from it).
+    public static let actionFilledNeutralPressed = Color.qf(0x28282A, 0xD0D0D0)
     /// FILLED button, NOTIFY intent — notification and announcement actions.
     /// Same purple as feedback/notify at the base state. Pair with textOnAction.
     public static let actionFilledNotify = Color.qf(0x8B37C3, 0xA96CD3)
@@ -147,32 +157,10 @@ public enum QuickFiColor {
     public static let actionFilledNotifyHover = Color.qf(0x7F31B4, 0xB27AD8)
     /// Pressed state of a notify filled button.
     public static let actionFilledNotifyPressed = Color.qf(0x7229A5, 0xBB88DE)
-    /// FILLED button, DANGER intent — terminal and destructive actions: Delete, Cancel contract.
+    /// The solid error red. Material's error slot binds it on Android (with textOnAction as onError), and it is the solid red for a destructive mark. It is NOT the danger button since 2026-12-20: that is errorBg under errorText.
     /// Never the primary path; always behind a confirmation.
     /// Same red family as feedback/badge. Pair with textOnAction.
     public static let actionFilledDanger = Color.qf(0xC8102E, 0xFF8983)
-    /// Hover state of a danger filled button — web only.
-    /// Pair with textOnAction.
-    public static let actionFilledDangerHover = Color.qf(0xB40E27, 0xFF938E)
-    /// Pressed state of a danger filled button.
-    public static let actionFilledDangerPressed = Color.qf(0xA00C22, 0xFF9E99)
-    /// FILLED button, SUCCESS intent — a positive, affirming action the product itself calls out: Save, Approve, Complete.
-    /// Aligned to feedback/success, NOT to brand/green — this is a status hue every credit line shares identically, not QuickFi's own per-credit-line seed. Pair with textOnActionSuccess, never textOnAction — a separate token so the success label can move without moving every other intent. It is white in light (3.42:1 on this fill — a deliberate, unaudited exception, see textOnActionSuccess) and near-black in dark.
-    public static let actionFilledSuccess = Color.qf(0x2E9F3C, 0x56B25C)
-    /// Hover state of a success filled button — web only.
-    /// Pair with textOnActionSuccess.
-    public static let actionFilledSuccessHover = Color.qf(0x2A9237, 0x64B869)
-    /// Pressed state of a success filled button.
-    public static let actionFilledSuccessPressed = Color.qf(0x288C35, 0x6ABB70)
-    /// FILLED button, INFO intent — an advisory action the product surfaces alongside an informational message: View details, See schedule, Learn how this works.
-    /// Aligned to feedback/info, the same way SUCCESS is aligned to feedback/success — a status hue every credit line shares identically, never a per-credit-line tone. Pair with textOnAction, which SUCCESS could not do: white clears 4.5:1 on this fill in light (4.60:1) where it fails on the success green.
-    /// That 4.60:1 is the thinnest label margin of any filled intent. Both state layers move AWAY from it — darker in light, lighter in dark — so hover and pressed are safer than rest, not riskier; do not re-tune the base lighter without re-measuring.
-    public static let actionFilledInfo = Color.qf(0x1778C9, 0x66A3E2)
-    /// Hover state of an info filled button — web only.
-    /// Pair with textOnAction.
-    public static let actionFilledInfoHover = Color.qf(0x156EB9, 0x72AAE4)
-    /// Pressed state of an info filled button.
-    public static let actionFilledInfoPressed = Color.qf(0x146AB1, 0x78AEE5)
     /// The ONE disabled fill, shared by every intent — a dead button has no intent.
     /// Desaturated — reads inert, not brand.
     /// Pair with textOnActionDisabled.
@@ -185,28 +173,28 @@ public enum QuickFiColor {
     /// Deliberately BELOW the 3:1 that WCAG 1.4.11 asks of a control boundary — 2.39:1 in light, 2.40:1 in dark. 1.4.11 exempts inactive components by name, and a disabled control that clears the active threshold is a disabled control that looks enabled. Audited as separation (1.10) against container/surface and container/background, because the real obligation is that the boundary be visible at all.
     public static let actionOutlineDisabled = Color.qf(0xA7A7AD, 0x68686F)
     /// The ONLY token in the system whose job is purely interaction state, not structure.
-    /// Pressed fill for an OUTLINE or TEXT button; fill for a selected chip or tab. NOT a selected row — that is a 1px brandAccent border on containerSurface, no fill.
+    /// Fill of a selected row, chip or tab, always with a 1px brandAccent border and textPrimary labels; pressed fill for an OUTLINE or TEXT button.
     /// Audited against both container/surface and container/surface-1 — the two real layers it sits on top of — not just one.
     /// Takes textPrimary only — textLink is not rated on it, same as container/subsurface.
-    /// BRAND-DERIVED. This value is the neutral fallback used before a credit line resolves; the runtime brand engine (tokens/brand-engine.md) then washes it with that credit line's hue, one chroma step stronger than the container wash, and keeps its own separation floors — including one against action/filled/disabled that no static audit ever measured.
-    public static let actionSelected = Color.qf(0xC9C9CE, 0x494844)
+    /// BRAND-DERIVED: brandAccent composited over containerSurface at 12%. This value is QuickFi's own mix, used before login. The engine asserts its floors per credit line — separation from containerSurface and from actionFilledDisabled, textPrimary and textSecondary on it, and brandAccent at 3:1 against it.
+    public static let actionSelected = Color.qf(0xE2ECE4, 0x384639)
 
     // MARK: - Brand accent
-    /// Chip fills, an emphasis or progress bar, the 1px border of a selected row. Never a button fill.
-    /// BRAND-DERIVED. This value is the neutral fallback — identical to actionFilledNeutral — used before a credit line resolves. Once known, the runtime brand engine (tokens/brand-engine.md) overrides this identifier with that credit line's accent tone.
-    public static let brandAccent = Color.qf(0x3A3A3C, 0xEDEDED)
+    /// The 1px border of a selected row, chip or tab, an emphasis or progress bar. Never a button fill.
+    /// BRAND-DERIVED. This value is QuickFi's own accent, used before a credit line resolves. Once known, the runtime brand engine (tokens/brand-engine.md) overrides this identifier with that credit line's accent tone.
+    public static let brandAccent = Color.qf(0x11641E, 0x8ADF8D)
     /// Hover state of a brand/accent fill — web only.
-    /// BRAND-DERIVED, same override relationship as brand/accent. Fallback equals actionFilledNeutralHover.
-    public static let brandAccentHover = Color.qf(0x313133, 0xF2F2F2)
+    /// BRAND-DERIVED, same override relationship as brand/accent. Before login it is QuickFi's own.
+    public static let brandAccentHover = Color.qf(0x105C1C, 0x93E296)
     /// Pressed state of a brand/accent fill.
-    /// BRAND-DERIVED, same override relationship as brand/accent. Fallback equals actionFilledNeutralPressed.
-    public static let brandAccentPressed = Color.qf(0x28282A, 0xF7F7F7)
+    /// BRAND-DERIVED, same override relationship as brand/accent. Before login it is QuickFi's own.
+    public static let brandAccentPressed = Color.qf(0x0F581A, 0x98E39B)
     /// Label on a brand/accent fill. Nothing else.
-    /// BRAND-DERIVED. Fallback equals textOnAction — the same fallback Theme.kt's onTertiary slot already used before this token existed statically.
-    public static let textOnBrand = Color.qf(0xFFFFFF, 0x090C08)
+    /// BRAND-DERIVED. Before login it is QuickFi's own; it replaced a fallback equal to textOnAction — the same fallback Theme.kt's onTertiary slot already used before this token existed statically.
+    public static let textOnBrand = Color.qf(0xFFFFFF, 0x0B0A0F)
     /// One more tinted tonal surface than the ambient container wash: a credit-line hero card or program switcher. Nowhere else.
-    /// BRAND-DERIVED. Fallback equals actionSelected's value — the same fallback Theme.kt's tertiaryContainer slot already used before this token existed statically.
-    public static let brandBackground = Color.qf(0xC9C9CE, 0x494844)
+    /// BRAND-DERIVED. Fallback is the value Theme.kt's tertiaryContainer slot used before this token existed statically.
+    public static let brandBackground = Color.qf(0xDEFBDE, 0x243C25)
     /// Label on brand/background. Nothing else.
     /// BRAND-DERIVED. Fallback equals textPrimary — the same fallback Theme.kt's onTertiaryContainer slot already used before this token existed statically.
     public static let textOnBrandBackground = Color.qf(0x0B0A0F, 0xF3F3F6)
@@ -218,6 +206,9 @@ public enum QuickFiColor {
     public static let errorText = Color.qf(0xC1152B, 0xFFA19D)
     /// Error: the tint itself.
     public static let errorBg = Color.qf(0xFFE7E4, 0x562D2C)
+    /// Pressed fill of the DANGER button, under an errorText label and a 1px errorText border. Nothing else.
+    /// The error tint with 8% of its own label mixed in. A pale fill has little room to darken under its label, so hover adds only the border and pressed adds this.
+    public static let errorBgPressed = Color.qf(0xFAD6D5, 0x643635)
     /// Warning: icon glyphs, solid fills, 2px borders.
     public static let warning = Color.qf(0xC77912, 0xD19251)
     /// Warning: text sitting on the tint.
@@ -266,13 +257,13 @@ public enum QuickFiUIColor {
     public static let brandCharcoal = UIColor.qf(0x3A3A3C, 0x3A3A3C)
 
     // MARK: - Container
-    public static let background = UIColor.qf(0xF1F1F4, 0x242424)
-    public static let surface = UIColor.qf(0xFFFFFF, 0x2C3036)
-    public static let surface1 = UIColor.qf(0xE3E3E8, 0x393834)
-    public static let surface2 = UIColor.qf(0xD6D6DB, 0x41403C)
-    public static let subsurface = UIColor.qf(0xD8D8DB, 0x3C3C44)
-    public static let backgroundWash = UIColor.qf(0xF1F1F4, 0x242424)
-    public static let backgroundWashHaze = UIColor.qf(0xF1F1F4, 0x242424)
+    public static let background = UIColor.qf(0xEFF2EF, 0x222522)
+    public static let surface = UIColor.qf(0xFFFFFF, 0x2D312D)
+    public static let surface1 = UIColor.qf(0xDFE5DF, 0x353935)
+    public static let surface2 = UIColor.qf(0xD1D9D1, 0x3B423B)
+    public static let subsurface = UIColor.qf(0xD3DBD3, 0x383F38)
+    public static let backgroundWash = UIColor.qf(0xEFF2EF, 0x222522)
+    public static let backgroundWashHaze = UIColor.qf(0xEFF2EF, 0x222522)
 
     // MARK: - Text
     public static let textPrimary = UIColor.qf(0x0B0A0F, 0xF3F3F6)
@@ -282,49 +273,45 @@ public enum QuickFiUIColor {
     public static let textOnAction = UIColor.qf(0xFFFFFF, 0x090C08)
     public static let textOnActionDisabled = UIColor.qf(0x606067, 0xBABAC1)
     public static let textOnBadge = UIColor.qf(0xFFFFFF, 0x090C08)
-    public static let textOnActionSuccess = UIColor.qf(0xFFFFFF, 0x0B0A0F)
+    public static let textOnPrimary = UIColor.qf(0xFFFFFF, 0x0B0A0F)
     public static let textLink = UIColor.qf(0x0867B1, 0x87C2FE)
-    public static let textCursor = UIColor.qf(0x0B0A0F, 0xF3F3F6)
-    public static let textSelectionBg = UIColor.qf(0xC9C9CE, 0x494844)
+    public static let textCursor = UIColor.qf(0x11641E, 0x8ADF8D)
+    public static let textSelectionBg = UIColor.qf(0xB6D3B6, 0x374F37)
 
     // MARK: - Border
     public static let border = UIColor.qf(0xD4D4D4, 0x54545D)
     public static let borderControl = UIColor.qf(0x858589, 0x7D7D83)
-    public static let borderFocus = UIColor.qf(0x0B0A0F, 0xF3F3F6)
+    public static let borderFocus = UIColor.qf(0x11641E, 0x8ADF8D)
 
     // MARK: - Action
+    public static let actionFilledPrimary = UIColor.qf(0x11641E, 0x25AB3A)
+    public static let actionFilledPrimaryHover = UIColor.qf(0x105C1C, 0x36B24A)
+    public static let actionFilledPrimaryPressed = UIColor.qf(0x0F581A, 0x3FB552)
     public static let actionFilledNeutral = UIColor.qf(0x3A3A3C, 0xEDEDED)
-    public static let actionFilledNeutralHover = UIColor.qf(0x313133, 0xF2F2F2)
-    public static let actionFilledNeutralPressed = UIColor.qf(0x28282A, 0xF7F7F7)
+    public static let actionFilledNeutralHover = UIColor.qf(0x313133, 0xDEDEDE)
+    public static let actionFilledNeutralPressed = UIColor.qf(0x28282A, 0xD0D0D0)
     public static let actionFilledNotify = UIColor.qf(0x8B37C3, 0xA96CD3)
     public static let actionFilledNotifyHover = UIColor.qf(0x7F31B4, 0xB27AD8)
     public static let actionFilledNotifyPressed = UIColor.qf(0x7229A5, 0xBB88DE)
     public static let actionFilledDanger = UIColor.qf(0xC8102E, 0xFF8983)
-    public static let actionFilledDangerHover = UIColor.qf(0xB40E27, 0xFF938E)
-    public static let actionFilledDangerPressed = UIColor.qf(0xA00C22, 0xFF9E99)
-    public static let actionFilledSuccess = UIColor.qf(0x2E9F3C, 0x56B25C)
-    public static let actionFilledSuccessHover = UIColor.qf(0x2A9237, 0x64B869)
-    public static let actionFilledSuccessPressed = UIColor.qf(0x288C35, 0x6ABB70)
-    public static let actionFilledInfo = UIColor.qf(0x1778C9, 0x66A3E2)
-    public static let actionFilledInfoHover = UIColor.qf(0x156EB9, 0x72AAE4)
-    public static let actionFilledInfoPressed = UIColor.qf(0x146AB1, 0x78AEE5)
     public static let actionFilledDisabled = UIColor.qf(0xDDDDE7, 0x494950)
     public static let actionOutline = UIColor.qf(0x3B3B3B, 0xE6E6E6)
     public static let actionOutlineDisabled = UIColor.qf(0xA7A7AD, 0x68686F)
-    public static let actionSelected = UIColor.qf(0xC9C9CE, 0x494844)
+    public static let actionSelected = UIColor.qf(0xE2ECE4, 0x384639)
 
     // MARK: - Brand accent
-    public static let brandAccent = UIColor.qf(0x3A3A3C, 0xEDEDED)
-    public static let brandAccentHover = UIColor.qf(0x313133, 0xF2F2F2)
-    public static let brandAccentPressed = UIColor.qf(0x28282A, 0xF7F7F7)
-    public static let textOnBrand = UIColor.qf(0xFFFFFF, 0x090C08)
-    public static let brandBackground = UIColor.qf(0xC9C9CE, 0x494844)
+    public static let brandAccent = UIColor.qf(0x11641E, 0x8ADF8D)
+    public static let brandAccentHover = UIColor.qf(0x105C1C, 0x93E296)
+    public static let brandAccentPressed = UIColor.qf(0x0F581A, 0x98E39B)
+    public static let textOnBrand = UIColor.qf(0xFFFFFF, 0x0B0A0F)
+    public static let brandBackground = UIColor.qf(0xDEFBDE, 0x243C25)
     public static let textOnBrandBackground = UIColor.qf(0x0B0A0F, 0xF3F3F6)
 
     // MARK: - Feedback
     public static let error = UIColor.qf(0xF55155, 0xF97774)
     public static let errorText = UIColor.qf(0xC1152B, 0xFFA19D)
     public static let errorBg = UIColor.qf(0xFFE7E4, 0x562D2C)
+    public static let errorBgPressed = UIColor.qf(0xFAD6D5, 0x643635)
     public static let warning = UIColor.qf(0xC77912, 0xD19251)
     public static let warningText = UIColor.qf(0x9B5100, 0xEDB073)
     public static let warningBg = UIColor.qf(0xFFEEDD, 0x4A3623)
